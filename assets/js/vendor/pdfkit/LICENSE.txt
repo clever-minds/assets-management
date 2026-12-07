@@ -1,0 +1,42 @@
+pdfkit.bundle.js - PDFKit 0.21.0 and the packages it is built from, as one
+self-contained ES module (vendored 2026-11-23 from
+https://esm.sh/pdfkit@0.21.0/es2020/pdfkit.bundle.mjs, renamed .js so every web
+server serves it as JavaScript). See VENDOR.md.
+
+Every package below is under the MIT licence (full text once, below). The
+browser build of PDFKit does not include the Adobe standard-font metrics, so
+Adobe's AFM notice does not apply to this file. (Up to 0.20.2 the bundle also
+carried @swc/helpers, Apache-2.0, and unenv node shims; 0.21.0 needs neither.)
+
+  pdfkit 0.21.0              Copyright (c) 2014 Devon Govett
+  fontkit 3.0.0              Copyright (c) 2014-present Devon Govett
+  linebreak 2.0.0            Copyright (c) 2014-present Devon Govett
+  png-js 3.0.0               Copyright (c) 2017 Devon Govett
+  restructure 3.0.2          Copyright (c) 2015-present Devon Govett
+  tiny-inflate               Copyright (c) 2015-present Devon Govett
+  dfa 2, brotli 2, unicode-trie 3,
+  unicode-properties 2       Copyright (c) Devon Govett (foliojs)
+  fflate 0.8.3               Copyright (c) 2026 Arjun Barrett
+  @noble/hashes 2, @noble/ciphers 2   Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+  base64-js                  Copyright (c) 2014 Jameson Little
+
+-------------------------------------------------------------------------------
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

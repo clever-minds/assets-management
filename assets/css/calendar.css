@@ -1,0 +1,710 @@
+/**
+ * Tickets Calendar Styles — used by tickets/calendar.php for viewing scheduled
+ * tickets (month / week / day).
+ *
+ * The structural grid skeleton (scroll bodies, time + day columns, slots, month
+ * grid) is shared with the other calendars in assets/css/calendar-grid.css —
+ * load that FIRST. This file holds only the Tickets-specific layer: the nav
+ * chrome, the solid-accent (blue, var(--accent, #0078d4)) week/day headers, the
+ * today/weekend tints, the priority-coloured ticket pills, and the ticket modal.
+ */
+
+/* Main container */
+.calendar-container {
+    padding: 20px;
+    height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-2, #f5f5f5);
+    overflow: hidden;
+    gap: 0;
+}
+
+/* Calendar header with navigation (Today/Prev/Next/Title on left, view toggle on right) */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: var(--surface, #fff);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.calendar-title {
+    font-size: var(--font-size-3xl, 20px);
+    font-weight: 600;
+    color: var(--text, #333);
+    margin: 0 0 0 10px;
+}
+
+/* Icon button (prev/next chevrons) */
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-2, #f5f5f5);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    font-size: var(--font-size-4xl, 24px);
+    line-height: 1;
+    color: var(--text-muted, #555);
+}
+
+.btn-icon:hover {
+    background: var(--border, #e0e0e0);
+}
+
+/* View toggle (Month / Week / Day) */
+.view-toggle {
+    display: flex;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.view-btn {
+    padding: 8px 16px;
+    border: none;
+    background: var(--surface, #fff);
+    font-size: var(--font-size-md, 13px);
+    font-weight: 500;
+    color: var(--text-muted, #666);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.view-btn:not(:last-child) {
+    border-right: 1px solid var(--border, #ddd);
+}
+
+.view-btn:hover {
+    background: var(--surface-2, #f5f5f5);
+}
+
+.view-btn.active {
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, #fff);
+}
+
+/* Main grid container — holds whichever view is currently active.
+   overflow:auto so the month view can scroll when 6 rows don't fit;
+   the week/day views fill 100% and handle scrolling in their inner body. */
+.calendar-grid {
+    flex-grow: 1;
+    background: var(--surface, #fff);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
+    overflow: auto;
+    min-height: 0;
+}
+
+/* ============================================================
+   Month view (month grid is module-specific; only the week/day inner
+   body is shared via calendar-grid.css)
+   ============================================================ */
+/* minmax(0, 1fr), never plain 1fr: `1fr` means `minmax(auto, 1fr)`, so a column
+   cannot shrink below its own content and one long event title widens its day
+   while the empty ones collapse. The pills already carry text-overflow:
+   ellipsis; it never fired, because the column grew instead. */
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    height: 100%;
+}
+
+.month-header { display: contents; }
+.month-body { display: contents; }
+
+.month-day {
+    border-right: 1px solid var(--border, #e0e0e0);
+    border-bottom: 1px solid var(--border, #e0e0e0);
+    padding: 6px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface, #fff);
+    overflow: hidden;
+    /* The other half of the fix above: a grid ITEM defaults to min-width auto,
+       so allowing the track to shrink is not enough on its own. */
+    min-width: 0;
+}
+
+.month-day:nth-child(7n) { border-right: none; }
+
+.day-number {
+    font-size: var(--font-size-md, 13px);
+    font-weight: 500;
+    color: var(--text, #333);
+    margin-bottom: 6px;
+}
+
+.month-header-cell {
+    padding: 10px;
+    text-align: center;
+    font-size: var(--font-size-sm, 12px);
+    font-weight: 600;
+    color: var(--text-muted, #666);
+    text-transform: uppercase;
+    background: var(--surface-2, #f9f9f9);
+    border-bottom: 1px solid var(--border, #e0e0e0);
+}
+
+.month-day.other-month {
+    background: var(--surface-2, #fafafa);
+}
+
+.month-day.other-month .day-number {
+    color: var(--text-faint, #bbb);
+}
+
+.month-day.weekend {
+    background: var(--surface-2, #f9f9f9);
+}
+
+.month-day.today {
+    background: var(--accent-soft, #e3f2fd);
+}
+
+.month-day.weekend.today {
+    background: var(--accent-soft, #e3f2fd);
+}
+
+.month-day.today .day-number {
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, #fff);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.day-tickets {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* Ticket pill (month view) */
+.calendar-ticket {
+    padding: 3px 6px;
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, #fff);
+    border-radius: 3px;
+    font-size: var(--font-size-xs, 11px);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.15s;
+}
+
+.calendar-ticket:hover {
+    opacity: 0.85;
+}
+
+.calendar-ticket.priority-high {
+    background: #d32f2f;
+}
+
+.calendar-ticket.priority-low {
+    background: #43a047;
+}
+
+.ticket-time {
+    font-weight: 600;
+    margin-right: 6px;
+}
+
+.more-tickets {
+    font-size: var(--font-size-xs, 11px);
+    color: var(--accent, #0078d4);
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+.more-tickets:hover {
+    text-decoration: underline;
+}
+
+/* ============================================================
+   Week view — Tickets theming (solid-accent header)
+   ============================================================ */
+.week-header-day {
+    flex: 1;
+    text-align: center;
+    padding: 10px 5px;
+    border-left: 1px solid var(--border, #e0e0e0);
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, #fff);
+}
+
+.week-header-day.weekend {
+    background: var(--accent-hover, #006bbd);
+}
+
+.week-header-day.today {
+    background: var(--accent-hover, #005aa0);
+}
+
+.week-day-name {
+    font-size: var(--font-size-xs, 11px);
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    text-transform: uppercase;
+}
+
+.week-day-number {
+    font-size: var(--font-size-3xl, 20px);
+    font-weight: 600;
+    color: var(--on-accent, #fff);
+    margin-top: 4px;
+}
+
+.week-header-day.today .week-day-number {
+    background: var(--surface, #fff);
+    color: var(--accent, #0078d4);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.week-day-column.weekend {
+    background: var(--surface-2, #fafafa);
+}
+
+.week-day-column.today {
+    background: var(--accent-soft, #f5fafd);
+}
+
+.week-event {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: var(--font-size-xs, 11px);
+    color: var(--on-accent, #fff);
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 1;
+    background: var(--accent, #0078d4);
+}
+
+.week-event:hover {
+    opacity: 0.9;
+}
+
+.week-event.priority-high {
+    background: #d32f2f;
+}
+
+.week-event.priority-low {
+    background: #43a047;
+}
+
+.week-event-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.week-event-time {
+    font-size: var(--font-size-xs, 11px);
+    opacity: 0.9;
+}
+
+/* ============================================================
+   Day view — Tickets theming (solid-accent header)
+   ============================================================ */
+.day-header {
+    display: flex;
+    border-bottom: 1px solid var(--border, #e0e0e0);
+    padding: 15px 20px;
+    flex-shrink: 0;
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, #fff);
+}
+
+.day-header-info {
+    text-align: center;
+    flex-grow: 1;
+}
+
+.day-header-date {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.day-header-weekday {
+    font-size: var(--font-size-lg, 14px);
+    opacity: 0.85;
+    margin-top: 4px;
+}
+
+.day-event {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--on-accent, #fff);
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 1;
+    background: var(--accent, #0078d4);
+}
+
+.day-event:hover {
+    opacity: 0.9;
+}
+
+.day-event.priority-high {
+    background: #d32f2f;
+}
+
+.day-event.priority-low {
+    background: #43a047;
+}
+
+.day-event-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.day-event-time {
+    font-size: var(--font-size-xs, 11px);
+    opacity: 0.9;
+}
+
+/* ============================================================
+   Ticket detail modal
+   ============================================================ */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--surface, #fff);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px var(--shadow, rgba(0, 0, 0, 0.2));
+    width: 500px;
+    max-width: 90vw;
+}
+
+.modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border, #e0e0e0);
+    font-size: var(--font-size-2xl, 18px);
+    font-weight: 600;
+    color: var(--text, #333);
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border, #e0e0e0);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.ticket-detail-subject {
+    font-size: var(--font-size-xl, 16px);
+    font-weight: 600;
+    color: var(--text, #333);
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border, #e0e0e0);
+}
+
+.ticket-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ticket-detail-row {
+    display: flex;
+    align-items: flex-start;
+}
+
+.ticket-detail-label {
+    width: 100px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text-muted, #666);
+    flex-shrink: 0;
+}
+
+.ticket-detail-value {
+    font-size: var(--font-size-lg, 14px);
+    color: var(--text, #333);
+}
+
+.btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 4px;
+    font-size: var(--font-size-lg, 14px);
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s;
+}
+
+.btn-primary {
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, #fff);
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover, #106ebe);
+}
+
+.btn-secondary {
+    background: var(--surface-hover, #f0f0f0);
+    color: var(--text, #333);
+    border: 1px solid var(--border, #ddd);
+}
+
+.btn-secondary:hover {
+    background: var(--border, #e0e0e0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .calendar-container {
+        padding: 10px;
+    }
+
+    .calendar-title {
+        font-size: var(--font-size-xl, 16px);
+    }
+
+    .month-day {
+        min-height: 70px;
+        padding: 4px;
+    }
+
+    .calendar-ticket {
+        font-size: var(--font-size-xs, 11px);
+        padding: 2px 4px;
+    }
+
+    .ticket-time {
+        display: none;
+    }
+}
+
+/* Dark palettes: wash the bright accent day-headers (week + day views) so they
+   sit back like the muted nav bar. Header text stays above the wash. */
+[data-theme="dark"] .week-header-day,
+[data-theme="dark"] .day-header {
+    box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Whose work: Mine / Everyone, and the owner legend (#1162) ──────────────
+   The scope toggle reuses .view-toggle / .view-btn wholesale — it is the same
+   kind of control as the view switcher sitting next to it, so it should not be
+   a second thing that looks nearly the same. Only the gap between the two
+   groups is new. */
+.calendar-header .scope-toggle {
+    margin-right: 10px;
+}
+
+/* The two toggles share the right-hand side of the header. */
+.calendar-header > .view-toggle:first-of-type {
+    margin-left: auto;
+}
+
+/* Legend of who is on screen. Only rendered in Everyone — in Mine every ticket
+   belongs to the person reading it, so a one-entry legend would be noise. */
+.owner-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 8px 20px;
+    margin-bottom: 12px;
+    background: var(--surface, #fff);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted, #666);
+    flex-shrink: 0;
+}
+
+.owner-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* A filled block, because in Everyone the owner colour is the event's FILL —
+   the swatch should be a sample of what you actually see on the grid, not a
+   thin bar it no longer resembles. */
+.owner-legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+/* An all-day ticket is a slim bar at the top of its day rather than a
+   full-height column (see scheduledBlockHeight). At 22px the stacked
+   title-over-time layout has nowhere to go, so they sit on one line. */
+.week-event.is-allday,
+.day-event.is-allday {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.week-event.is-allday .week-event-title,
+.day-event.is-allday .day-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.week-event.is-allday .week-event-time,
+.day-event.is-allday .day-event-time {
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+/* ─── Reschedule in place (#1163) ────────────────────────────────────────────
+   The calendar detail modal was read-only; clicking an entry and being unable
+   to move it is not what a calendar leads anyone to expect. Same fields as the
+   inbox's Schedule modal, laid out for the narrower dialog. */
+.cal-reschedule {
+    padding: 0 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cal-reschedule-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cal-reschedule label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted, #666);
+    flex: 1 1 140px;
+}
+
+/* All day is a checkbox, so its caption belongs beside it, not above. */
+.cal-reschedule label.cal-allday {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-end;
+    padding-bottom: 8px;
+    flex: 0 0 auto;
+}
+
+.cal-reschedule input[type="date"], .cal-reschedule .di-type-date,
+.cal-reschedule input[type="time"], .cal-reschedule .di-type-time,
+.cal-reschedule select {
+    padding: 7px 8px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    background: var(--surface, #fff);
+    color: var(--text, #333);
+    font-size: var(--font-size-md, 13px);
+    font-family: inherit;
+}
+
+/* Pushes the destructive + primary actions away from Close / Open in Inbox, so
+   Clear schedule is never the button you hit reaching for Close. */
+.modal-footer-spacer {
+    flex: 1 1 auto;
+}
+
+/* --danger-accent is a real token; a bare --danger is NOT (theme.css). */
+.btn-danger {
+    background: var(--danger-accent, #d13438);
+    color: #fff;
+}
+
+.btn-danger:hover {
+    filter: brightness(1.08);
+}
+
+/* ─── Drag to reschedule (#1166) ─────────────────────────────────────────────
+   grab/grabbing so it is discoverable: an event you can move should say so
+   before you try, not after. */
+.calendar-ticket, .week-event, .day-event { cursor: grab; }
+.calendar-ticket:active, .week-event:active, .day-event:active { cursor: grabbing; }
+
+/* The block being dragged stays visible but recedes, so you can see the day
+   underneath it — the thing you are aiming at. */
+.calendar-ticket.is-dragging, .week-event.is-dragging, .day-event.is-dragging {
+    opacity: 0.4;
+}
+
+/* Where it would land. Deliberately a tint plus an inset outline rather than a
+   border: a border changes the box size and makes the whole grid twitch as you
+   move across it. */
+.month-day.drop-target,
+.week-day-column.drop-target,
+.day-events-column.drop-target {
+    background: var(--accent-soft, rgba(43, 136, 216, 0.14));
+    outline: 2px solid var(--accent, #2b88d8);
+    outline-offset: -2px;
+}

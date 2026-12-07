@@ -1,0 +1,93 @@
+# Nothing in tests/ or scripts/ may run over HTTP.
+#
+# tests/web-exposure-guard.php has existed since the tests/ folder was found to
+# be reachable from a browser - but nothing was obliged to run it, and by
+# 2026-10-04 five new tests had shipped without their guard, and 13 of the 26
+# command-line tools in scripts/ answered an anonymous request with HTTP 200
+# (one of them writes files). A guard a human has to remember is not a guard.
+#
+# Every script must refuse unless PHP_SAPI is 'cli' - the one defence that works
+# on every web server, because it travels with the file - and each folder must be
+# refused on Apache, IIS and nginx. Reads files only: no database, no extensions.
+
+name: Web exposure
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+      - name: tests/ and scripts/ refuse to run over HTTP
+        run: php tests/web-exposure-guard.php
+
+      # GH #115: a php_flag outside <IfModule mod_php.c> made Apache with PHP-FPM
+      # answer every file in the upload folders with a 500. Same job because it
+      # is the same kind of check: files only, no database, no web server.
+      - name: no .htaccess breaks Apache with PHP-FPM
+        run: php tests/htaccess-php-guard.php
+
+      # A link on another site can make a signed-in browser send a GET, and the
+      # CSRF check only covers the other methods - so an endpoint that writes must
+      # refuse a GET (includes/csrf.php, csrfRequireWriteMethod). Same job: files only.
+      - name: no endpoint changes data on a GET
+        run: php tests/get-must-not-write.php
+
+      # GH #207: the official image installed only pdo_mysql, so LDAP, SCORM
+      # upload and .docx reading could not work in it. Every extension the code
+      # uses must be installed by the Dockerfile or excluded with a reason in
+      # docker/php-extensions.txt. Same job: files only (the image checks itself
+      # at build time).
+      - name: every PHP extension the code uses is in the Docker image
+        run: php tests/docker-php-extensions.php
+
+      # Discussion #363: hard-coded colours in assets/css may only go DOWN. A colour
+      # written into a stylesheet ignores dark mode and System -> Module colours; the
+      # way out is a token with the old value as its fallback. Baseline in
+      # tests/baselines/css-colours.json - after a conversion lowers a count, run the
+      # test with --update. Same job: files only.
+      - name: no stylesheet gains hard-coded colours
+        run: php tests/css-colour-guard.php
+
+      # Discussion #363: hard-coded font sizes may only go DOWN. Use the
+      # --font-size-* tokens from theme.css, e.g. var(--font-size-md, 13px).
+      # Baseline in tests/baselines/font-sizes.json; --update locks in a fall.
+      # Emails are out of scope (tests/support/font_size_scope.php). Files only.
+      - name: no file gains hard-coded font sizes
+        run: php tests/font-size-guard.php
+
+      # GH #383: when a morning check falls due - pure date logic (weekly, monthly on the
+      # 31st in a short month, last weekday...). No database, so it runs here.
+      - name: morning check schedules
+        run: php tests/morning-check-schedule.php
+
+      # wiki File-Storage-Locations-Design step 1: every converted store's path comes
+      # from includes/file_stores.php, never built by hand. No database.
+      - name: file stores - one helper
+        run: php tests/file-stores.php
+
+      # Newer Claude models refuse `temperature` with a 400; only the older ones are sent it.
+      - name: Anthropic temperature
+        run: php tests/ai-anthropic-temperature.php
+
+      # GH #392: no page repeats an element id. getElementById() finds only the first,
+      # so a second dialog's button is silently wired to the first one's - "Add
+      # someone" on a project did nothing in 5.5.0. Files only.
+      - name: no page repeats an element id
+        run: php tests/duplicate-element-ids.php
+
+      # The API script library (System -> API -> Scripts): every script exists in
+      # PowerShell and Python, calls only real endpoints with the permissions it
+      # declares, carries no key, previews before it writes, Python uses only the
+      # standard library, and both parse (the runner has python3 and pwsh). Also
+      # checks script-library/ is denied to direct web requests. Files only.
+      - name: API script library is honest
+        run: php tests/api-script-library.php

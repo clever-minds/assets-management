@@ -1,0 +1,1287 @@
+/* =============================================================
+   Process Mapper Module Styles
+   ============================================================= */
+
+/* Nav width/centring rules live in assets/css/inbox.css alongside the
+   other module-header overrides — keep this file focused on layout. */
+
+/* Pin the generic accent tokens to this module's indigo brand so the editor
+   CHROME (toolbar, detail panel, modals, context menu) reads on-brand. The
+   canvas worksheet stays a light drawing surface in both modes. */
+body {
+    --accent:        var(--pmap-accent);
+    --accent-hover:  var(--pmap-accent-hover);
+    --accent-soft:   var(--pmap-accent-soft);
+    --on-accent:     var(--pmap-on-accent);
+}
+
+/* --- Layout ------------------------------------------------- */
+.pm-layout {
+    display: flex;
+    height: calc(100vh - 48px);
+    overflow: hidden;
+    /* `position: relative` is the anchor for `.sidebar-hover .pm-sidebar`'s
+       absolute positioning — keeping it here even in the default ('always')
+       mode keeps the layout reflow-free when the user toggles the preference. */
+    position: relative;
+}
+
+/* "Show on hover" mode (set via Process Mapper → Settings → Left panel and
+   stored per-analyst in user_preferences). The sidebar becomes a thin
+   16px hot-zone on the left of the canvas; hovering expands it to its full
+   width. Because the sidebar leaves the flex layout (position: absolute),
+   the canvas wrap reflows to fill the space the sidebar used to take. */
+.pm-layout.sidebar-hover .pm-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 16px;
+    min-width: 16px;
+    z-index: 10;
+    overflow: hidden;
+    transition: width 0.18s ease;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.12);
+}
+.pm-layout.sidebar-hover .pm-sidebar:hover,
+.pm-layout.sidebar-hover .pm-sidebar:has(.pm-process-item :focus-visible),
+.pm-layout.sidebar-hover .pm-sidebar.pm-sidebar-kbd {
+    width: 260px;
+}
+/* When collapsed, fade out the sidebar's children (the "+ New" button, the
+   search box, the process list) so their left edges don't peek through the
+   16px hot-zone — without this you can see the start of each control and
+   it looks unfinished. On hover the children fade back in, slightly
+   delayed so they don't appear over a half-expanded strip. */
+.pm-layout.sidebar-hover .pm-sidebar > * {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease 0s;
+}
+.pm-layout.sidebar-hover .pm-sidebar:hover > *,
+.pm-layout.sidebar-hover .pm-sidebar:has(.pm-process-item :focus-visible) > *,
+.pm-layout.sidebar-hover .pm-sidebar.pm-sidebar-kbd > * {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0.08s;
+}
+/* A subtle vertical strip on the collapsed sidebar so users know it's
+   hoverable. Fades out when the sidebar expands. */
+.pm-layout.sidebar-hover .pm-sidebar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 36px;
+    border-radius: 2px;
+    background: var(--border, #bbb);
+    transition: opacity 0.18s;
+    pointer-events: none;
+}
+.pm-layout.sidebar-hover .pm-sidebar:hover::before { opacity: 0; }
+
+/* --- Sidebar ------------------------------------------------ */
+.pm-sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--surface, #fff);
+    border-right: 1px solid var(--border, #e0e0e0);
+    display: flex;
+    flex-direction: column;
+}
+
+.pm-sidebar-header {
+    padding: 12px;
+    border-bottom: 1px solid var(--border, #e0e0e0);
+}
+
+.pm-sidebar-search {
+    position: relative;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-soft, #f0f0f0);
+}
+
+/* The "/" badge: says the box has a shortcut (#202). Gone while the box is in
+   use or has text, and on touch screens, which have no "/" key to press. */
+.pm-search-key {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    min-width: 18px;
+    padding: 1px 5px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 3px;
+    background: var(--surface-2, #fafafa);
+    color: var(--text-dim, #888);
+    font: 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+    text-align: center;
+    cursor: default;
+}
+.pm-sidebar-search input:focus ~ .pm-search-key,
+.pm-sidebar-search input:not(:placeholder-shown) ~ .pm-search-key { display: none; }
+@media (hover: none) { .pm-search-key { display: none; } }
+
+.pm-sidebar-search input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    font-size: var(--font-size-md, 13px);
+}
+
+.pm-sidebar-search input:focus {
+    outline: none;
+    border-color: var(--accent, #0078d4);
+}
+
+.pm-process-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+.pm-process-item {
+    padding: 0 10px 0 0;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    font-size: var(--font-size-md, 13px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pm-process-item:hover {
+    background: var(--surface-hover, #f5f5f5);
+}
+
+.pm-process-item.active {
+    background: var(--accent-soft, #e8f4fd);
+    border-left-color: var(--accent, #0078d4);
+    font-weight: 500;
+}
+
+/* The open button fills the row (#202), so the whole row still opens it. */
+.pm-process-open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: 10px 0 10px 14px;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pm-process-item .pm-process-name {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pm-process-item .pm-process-date {
+    font-size: var(--font-size-xs, 11px);
+    color: var(--text-faint, #999);
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+.pm-process-item .pm-process-delete {
+    opacity: 0;
+    background: none;
+    border: none;
+    color: #c33;
+    cursor: pointer;
+    padding: 2px 6px;
+    font-size: var(--font-size-xl, 16px);
+    line-height: 1;
+    margin-left: 4px;
+}
+
+.pm-process-item:hover .pm-process-delete,
+.pm-process-item:has(:focus-visible) .pm-process-delete {
+    opacity: 1;
+}
+
+/* Rows are keyboard focusable (#202) - Tab to one, Enter opens it. */
+.pm-process-open:focus-visible,
+.pm-process-delete:focus-visible {
+    outline: 2px solid var(--accent, #0078d4);
+    outline-offset: -2px;
+}
+
+/* The action row's title names the open process in full (#202). The shared
+   row cuts its title to one line; this one wraps instead, breaking even a
+   name with no spaces, so a long name never hides New or scrolls the page.
+   The dash is drawn by CSS so copying the name copies just the name. */
+#pmTitle {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+#pmTitle .pm-title-name::before {
+    content: ' - ';
+}
+
+.pm-empty {
+    color: var(--text-faint, #999);
+    font-size: var(--font-size-md, 13px);
+    text-align: center;
+    padding: 24px;
+}
+
+/* --- Canvas wrap -------------------------------------------- */
+.pm-canvas-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fafafa;
+}
+
+/* --- Toolbar ------------------------------------------------ */
+.pm-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--surface, #fff);
+    border-bottom: 1px solid var(--border, #e0e0e0);
+    gap: 8px;
+    min-height: 44px;
+}
+
+.pm-toolbar-left,
+.pm-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.pm-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted, #444);
+    transition: all 0.15s;
+}
+
+.pm-tool-btn:hover {
+    background: var(--surface-hover, #f0f0f0);
+    border-color: var(--border, #ddd);
+}
+
+.pm-tool-btn.active {
+    background: var(--accent-soft, #e8f4fd);
+    border-color: var(--accent, #0078d4);
+    color: var(--accent, #0078d4);
+}
+
+.pm-tool-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--border, #ddd);
+    margin: 0 6px;
+}
+
+/* --- Save status indicator + autosave toggle -------------- */
+.pm-status {
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-dim, #888);
+    margin-right: 8px;
+    min-width: 110px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.2s;
+}
+.pm-status:empty { min-width: 0; }
+.pm-status-unsaved { color: #b26a00; }
+.pm-status-saving  { color: #0078d4; }
+.pm-status-saved   { color: #2e7d32; }
+.pm-status-failed  { color: #c62828; }
+.pm-status-off     { color: var(--text-faint, #999); font-style: italic; }
+.pm-status-failed a { color: #c62828; text-decoration: underline; }
+.pm-status-tick    { color: #2e7d32; font-weight: 700; }
+.pm-status-warn    { font-weight: 700; }
+
+.pm-status-spinner {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 2px solid rgba(0,120,212,0.25);
+    border-top-color: var(--accent, #0078d4);
+    border-radius: 50%;
+    animation: pm-status-spin 0.7s linear infinite;
+}
+@keyframes pm-status-spin { to { transform: rotate(360deg); } }
+
+.pm-autosave-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted, #444);
+    padding: 4px 8px;
+    border-radius: 4px;
+    user-select: none;
+}
+.pm-autosave-toggle:hover { background: var(--surface-hover, #f0f0f0); }
+.pm-autosave-toggle input { display: none; }
+.pm-autosave-switch {
+    width: 26px;
+    height: 14px;
+    background: var(--border-soft, #ccc);
+    border-radius: 7px;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+}
+.pm-autosave-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 2px var(--shadow, rgba(0,0,0,0.2));
+}
+.pm-autosave-toggle input:checked + .pm-autosave-switch {
+    background: var(--accent, #0078d4);
+}
+.pm-autosave-toggle input:checked + .pm-autosave-switch::after {
+    transform: translateX(12px);
+}
+
+/* --- Canvas (dot grid) ------------------------------------- */
+.pm-canvas {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    cursor: default;
+    outline: none;
+    /* isolation: isolate promotes the canvas to a stacking-context root so that
+       lane elements positioned at z-index: -1 paint ABOVE the canvas's own dot
+       grid background (and below z>=0 siblings like groups and steps). Without
+       this, negative-z children paint behind the canvas background entirely
+       and lanes are invisible. */
+    isolation: isolate;
+    background-color: #fafafa;
+    background-image: radial-gradient(circle, #ccc 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.pm-canvas-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #aaa;
+    font-size: var(--font-size-xl, 16px);
+    pointer-events: none;
+    text-align: center;
+}
+
+/* --- Export modal ------------------------------------------ */
+.pm-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pm-modal {
+    background: var(--surface, #fff);
+    border-radius: 10px;
+    box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,0.25));
+    width: 90%;
+    max-width: 720px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.pm-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-soft, #eee);
+    background: var(--surface-2, #fafafa);
+}
+.pm-modal-header h3 {
+    margin: 0;
+    font-size: var(--font-size-xl, 16px);
+    color: var(--text, #333);
+}
+.pm-modal-close {
+    background: none;
+    border: none;
+    font-size: var(--font-size-4xl, 24px);
+    line-height: 1;
+    color: var(--text-dim, #888);
+    cursor: pointer;
+    padding: 0 4px;
+}
+.pm-modal-close:hover { color: var(--text, #333); }
+.pm-modal-body {
+    padding: 16px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+}
+.pm-modal-hint {
+    margin: 0;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text-muted, #555);
+    line-height: 1.5;
+}
+.pm-modal-hint code {
+    background: var(--surface-hover, #f0f0f0);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: var(--font-size-sm, 12px);
+    font-family: 'Consolas', monospace;
+}
+.pm-modal-textarea {
+    width: 100%;
+    min-height: 280px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: var(--font-size-md, 13px);
+    line-height: 1.5;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 6px;
+    padding: 12px;
+    resize: vertical;
+    box-sizing: border-box;
+    background: var(--surface-2, #f8f9fa);
+    color: var(--text, #222);
+}
+.pm-modal-textarea:focus {
+    outline: none;
+    border-color: var(--accent, #0078d4);
+    background: var(--surface, #fff);
+}
+.pm-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+.pm-modal-btn {
+    background: var(--surface-hover, #f5f5f5);
+    color: var(--text, #333);
+    border: 1px solid var(--border, #ddd);
+    padding: 8px 18px;
+    border-radius: 5px;
+    font-size: var(--font-size-md, 13px);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.pm-modal-btn:hover { background: var(--border-soft, #eee); }
+.pm-modal-btn-primary {
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, #fff);
+    border-color: var(--accent, #0078d4);
+}
+.pm-modal-btn-primary:hover { background: var(--accent-hover, #106ebe); }
+/* Format chooser tiles inside the export modal — three side-by-side
+   cards, click one to download (PNG / PDF) or reveal the Mermaid markup. */
+.pm-export-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.pm-export-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 18px 12px 14px;
+    background: var(--surface-2, #fafafa);
+    border: 2px solid var(--border-soft, #eee);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.pm-export-opt:hover {
+    border-color: #c7d2fe;
+    background: #f5f7fb;
+}
+.pm-export-icon {
+    color: var(--accent, #0078d4);
+    line-height: 0;
+}
+.pm-export-name {
+    font-size: var(--font-size-lg, 14px);
+    font-weight: 600;
+    color: var(--text, #333);
+}
+.pm-export-sub {
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted, #777);
+    line-height: 1.35;
+}
+
+/* Export-mode chrome hiding — applied to the canvas during html2canvas
+   capture so the screenshot doesn't include edit-time furniture: edge
+   handles, the selection ring, rubber-band, temp connector, empty-state
+   placeholder, the inline rename input. */
+.pm-canvas.is-exporting .pm-edge-handle,
+.pm-canvas.is-exporting .pm-selection-box,
+.pm-canvas.is-exporting .pm-temp-connector,
+.pm-canvas.is-exporting .pm-canvas-empty,
+.pm-canvas.is-exporting .pm-rename-input,
+.pm-canvas.is-exporting .pm-step-url-badge,
+.pm-canvas.is-exporting .pm-annotation-resize,
+.pm-canvas.is-exporting .pm-group-resize {
+    display: none !important;
+}
+.pm-canvas.is-exporting .pm-step.selected,
+.pm-canvas.is-exporting .pm-group.selected,
+.pm-canvas.is-exporting .pm-lane.selected,
+.pm-canvas.is-exporting .pm-annotation.selected {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+}
+/* Print canvas to a flat white background so the dot-grid doesn't bleed
+   into the export. */
+.pm-canvas.is-exporting {
+    background: #fff !important;
+    background-image: none !important;
+}
+
+.pm-modal-btn-copied {
+    background: #2e7d32 !important;
+    color: white !important;
+    border-color: #2e7d32 !important;
+}
+
+/* --- Lanes (swimlanes — structured horizontal bands) -------- */
+.pm-lane {
+    position: absolute;
+    border-top: 1px solid #d0d7de;
+    border-bottom: 1px solid #d0d7de;
+    box-sizing: border-box;
+    z-index: -1;  /* sits below groups (z=0), connectors (z=1), steps (z=2) */
+    overflow: hidden;
+    user-select: none;
+}
+
+.pm-lane.selected {
+    box-shadow: inset 0 0 0 2px #0078d4;
+}
+
+.pm-lane.pm-lane-dragging {
+    opacity: 0.85;
+    box-shadow: 0 4px 16px rgba(0,120,212,0.35);
+    z-index: 5;       /* lift above other lanes mid-drag */
+}
+
+.pm-lane-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 50px;
+    background: rgba(255,255,255,0.7);
+    border-right: 1px solid #d0d7de;
+    color: #333;
+    font-size: var(--font-size-md, 13px);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: grab;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);  /* flip so text reads bottom-to-top */
+    padding: 8px 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    pointer-events: auto;
+    z-index: 1;
+}
+.pm-lane-header:hover {
+    background: rgba(255,255,255,0.9);
+}
+.pm-lane-header:active { cursor: grabbing; }
+
+.pm-lane.selected .pm-lane-header {
+    background: rgba(0,120,212,0.12);
+    color: #0078d4;
+}
+
+.pm-lane-divider {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    cursor: ns-resize;
+    background: transparent;
+    pointer-events: auto;
+    z-index: 2;
+}
+.pm-lane-divider:hover {
+    background: rgba(0,120,212,0.25);
+}
+
+/* --- Gradient picker row (in detail panel) ----------------- */
+.pm-gradient-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+.pm-gradient-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted, #555);
+    cursor: pointer;
+    user-select: none;
+}
+.pm-gradient-color2 {
+    height: 28px !important;
+    padding: 2px !important;
+    width: 50px;
+}
+
+/* --- Groups (visual underlays) ------------------------------ */
+.pm-group {
+    position: absolute;
+    border: 2px dashed rgba(0,0,0,0.18);
+    border-radius: 8px;
+    box-sizing: border-box;
+    cursor: move;
+    z-index: 0;            /* behind connectors (z=1) and steps (z=2) */
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pm-group.selected {
+    border-style: solid;
+    border-color: #0078d4;
+    box-shadow: 0 0 0 2px rgba(0,120,212,0.25);
+}
+
+.pm-group-label {
+    position: absolute;
+    top: 6px;
+    left: 10px;
+    right: 24px;
+    font-size: var(--font-size-sm, 12px);
+    font-weight: 600;
+    color: #555;
+    pointer-events: none;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    user-select: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pm-group-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 0 50%, rgba(0,0,0,0.25) 50% 70%, transparent 70%);
+    border-bottom-right-radius: 8px;
+}
+
+.pm-group.selected .pm-group-resize {
+    background: linear-gradient(135deg, transparent 0 50%, #0078d4 50% 70%, transparent 70%);
+}
+
+/* --- Annotations (sticky notes) ----------------------------- */
+.pm-annotation {
+    position: absolute;
+    background: #fff59d;     /* default sticky yellow — actual fill is set inline by JS */
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(0, 0, 0, 0.08);
+    color: #333;
+    cursor: grab;
+    user-select: none;
+    z-index: 4;              /* above steps + connectors */
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+}
+.pm-annotation:active { cursor: grabbing; }
+.pm-annotation.selected {
+    box-shadow: 0 0 0 2px #0078d4, 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+.pm-annotation-body {
+    padding: 10px 12px;
+    font-size: var(--font-size-md, 13px);
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    height: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.pm-annotation-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 0 50%, rgba(0,0,0,0.25) 50% 70%, transparent 70%);
+}
+.pm-annotation.selected .pm-annotation-resize {
+    background: linear-gradient(135deg, transparent 0 50%, #0078d4 50% 70%, transparent 70%);
+}
+
+/* --- SVG connector layer ----------------------------------- */
+.pm-connectors-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+}
+
+.pm-connectors-svg line,
+.pm-connectors-svg path {
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+.pm-connector-line {
+    stroke: #666;
+    stroke-width: 2;
+    fill: none;
+    marker-end: url(#arrowhead);
+}
+
+.pm-connector-line:hover,
+.pm-connector-line.selected {
+    stroke: #0078d4;
+    stroke-width: 3;
+}
+
+.pm-connector-label {
+    font-size: var(--font-size-sm, 12px);
+    fill: #555;
+    text-anchor: middle;
+    pointer-events: all;
+    cursor: pointer;
+    user-select: none;
+}
+
+.pm-connector-label-bg {
+    fill: #fafafa;
+    pointer-events: none;
+}
+
+/* --- Step shapes ------------------------------------------- */
+.pm-step {
+    position: absolute;
+    min-width: 120px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: var(--font-size-md, 13px);
+    font-weight: 500;
+    color: #fff;
+    cursor: grab;
+    user-select: none;
+    z-index: 2;
+    transition: box-shadow 0.15s;
+    padding: 8px 12px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.pm-step:active {
+    cursor: grabbing;
+}
+
+.pm-step.selected {
+    box-shadow: 0 0 0 3px #0078d4, 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 3;
+}
+
+/* Cut step — visually marked so the user can see what's on the clipboard.
+   Paste removes the step entirely; Escape un-cuts it. */
+.pm-step.is-cut {
+    opacity: 0.4;
+}
+
+/* URL badge — small chain-link icon in the top-right of a step that has a
+   URL set. Click opens in a new tab; mousedown/click is stopped from
+   bubbling so it doesn't kick off a step drag. */
+.pm-step-url-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    z-index: 5;
+    transition: background 0.15s;
+    cursor: pointer;
+}
+.pm-step-url-badge:hover {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* URL badge positioning per shape. The default top:4px / right:4px lands the
+   badge at the bbox's top-right corner, which works for rectangular shapes.
+   For shapes whose visible area doesn't reach that corner the badge must be
+   pulled inward:
+     - diamond / hexagon / trapezoid / cloud use clip-path, which clips
+       descendants too — badge at the bbox corner is invisible
+     - circle / pill use border-radius — the badge isn't clipped, but it
+       hangs in transparent space outside the coloured fill, looking detached
+   Per-shape overrides put the badge in a spot that's reliably inside the
+   coloured region across the full range of default sizes. */
+.pm-step[data-shape="diamond"]   .pm-step-url-badge { top: 26%; right: 30%; }
+.pm-step[data-shape="hexagon"]   .pm-step-url-badge { top: 6px; right: 28%; }
+.pm-step[data-shape="trapezoid"] .pm-step-url-badge { top: 6px; right: 28%; }
+.pm-step[data-shape="cloud"]     .pm-step-url-badge { top: 18%; right: 22%; }
+.pm-step[data-shape="circle"]    .pm-step-url-badge { top: 14%; right: 18%; }
+.pm-step[data-shape="pill"]      .pm-step-url-badge { top: 6px;  right: 32px; }
+
+/* Canvas-step label padding per shape. Geometry (border-radius / clip-path)
+   comes from the shared [data-shape="..."] block further down; here we tune
+   *just the inner padding* so the step's label sits clear of clipped corners,
+   slanted edges and wavy bottoms. */
+.pm-step[data-shape="diamond"]       { padding: 28px 24px; }
+.pm-step[data-shape="circle"]        { padding: 24px; }
+.pm-step[data-shape="pill"]          { padding: 8px 28px; }
+.pm-step[data-shape="hexagon"]       { padding: 8px 30px; }
+.pm-step[data-shape="parallelogram"] { padding: 8px 32px; }
+.pm-step[data-shape="trapezoid"]     { padding: 8px 32px; }
+.pm-step[data-shape="document"]      { padding: 8px 12px 18px; }
+.pm-step[data-shape="cloud"]         { padding: 18px 28px; }
+.pm-step[data-shape="cylinder"]      { padding: 22px 14px; }
+.pm-step[data-shape="subroutine"]    { padding: 8px 22px; }
+
+/* --- Edge handles (connector anchors) ---------------------- */
+.pm-edge-handle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border: 2px solid #0078d4;
+    border-radius: 50%;
+    z-index: 4;
+    cursor: crosshair;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: all;
+}
+
+.pm-step:hover .pm-edge-handle,
+.pm-step.selected .pm-edge-handle {
+    opacity: 1;
+}
+
+.pm-edge-handle.top    { top: -6px;   left: 50%;  transform: translateX(-50%); }
+.pm-edge-handle.bottom { bottom: -6px; left: 50%;  transform: translateX(-50%); }
+.pm-edge-handle.left   { left: -6px;   top: 50%;   transform: translateY(-50%); }
+.pm-edge-handle.right  { right: -6px;  top: 50%;   transform: translateY(-50%); }
+
+/* --- Rubber-band selection --------------------------------- */
+.pm-selection-box {
+    position: absolute;
+    border: 1px dashed #0078d4;
+    background: rgba(0, 120, 212, 0.08);
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* --- Detail panel ------------------------------------------ */
+.pm-detail-panel {
+    width: 0;
+    min-width: 0;
+    background: var(--surface, #fff);
+    border-left: 1px solid var(--border, #e0e0e0);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width 0.25s ease, min-width 0.25s ease;
+}
+
+.pm-detail-panel.open {
+    width: 320px;
+    min-width: 320px;
+}
+
+.pm-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border, #e0e0e0);
+}
+
+.pm-detail-header h3 {
+    font-size: var(--font-size-xl, 16px);
+    font-weight: 600;
+    color: var(--text, #333);
+    margin: 0;
+}
+
+.pm-detail-close {
+    background: none;
+    border: none;
+    font-size: var(--font-size-4xl, 24px);
+    color: var(--text-faint, #999);
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+}
+
+.pm-detail-close:hover {
+    color: var(--text, #333);
+}
+
+.pm-detail-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.pm-detail-body .form-group {
+    margin-bottom: 14px;
+}
+
+.pm-detail-body .form-label {
+    display: block;
+    font-size: var(--font-size-sm, 12px);
+    font-weight: 600;
+    color: var(--text-muted, #555);
+    margin-bottom: 4px;
+}
+
+.pm-detail-body .form-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    font-size: var(--font-size-md, 13px);
+}
+
+.pm-detail-body .form-input:focus {
+    outline: none;
+    border-color: var(--accent, #0078d4);
+}
+
+.pm-detail-body textarea.form-input {
+    resize: vertical;
+    font-family: inherit;
+}
+
+/* Connector list in detail panel */
+.pm-detail-connector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted, #555);
+}
+
+.pm-detail-connector input {
+    flex: 1;
+    padding: 4px 8px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 3px;
+    font-size: var(--font-size-sm, 12px);
+}
+
+.pm-detail-connector input:focus {
+    outline: none;
+    border-color: var(--accent, #0078d4);
+}
+
+.pm-detail-connector .pm-conn-delete {
+    background: none;
+    border: none;
+    color: #c33;
+    cursor: pointer;
+    font-size: var(--font-size-xl, 16px);
+    padding: 0 4px;
+}
+
+/* --- Temp connector line while dragging -------------------- */
+.pm-temp-connector {
+    stroke: #0078d4;
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    fill: none;
+    pointer-events: none;
+}
+
+/* --- Toast ------------------------------------------------- */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    /* Cap the toast at a sensible reading width so long messages
+       (e.g. the connect-mode prompt) wrap instead of stretching
+       across the canvas. */
+    max-width: 360px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: var(--font-size-lg, 14px);
+    line-height: 1.4;
+    color: #fff;
+    background: #333;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 1000;
+    pointer-events: none;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.success { background: #2e7d32; }
+.toast.error   { background: #c33; }
+.toast.info    { background: #1976d2; }
+
+/* --- Right-click context menu ------------------------------- */
+.pm-context-menu {
+    position: fixed;
+    z-index: 3000;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #d4d4d4);
+    border-radius: 7px;
+    box-shadow: 0 6px 24px var(--shadow, rgba(0,0,0,0.18));
+    padding: 4px;
+    min-width: 168px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text, #333);
+    user-select: none;
+}
+
+.pm-ctx-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.pm-ctx-item:hover {
+    background: var(--accent-soft, #e8f4fd);
+}
+
+.pm-ctx-item svg {
+    color: var(--text-muted, #555);
+    flex-shrink: 0;
+}
+
+.pm-ctx-text { flex: 1; }
+
+.pm-ctx-arrow {
+    margin-left: 6px;
+    color: var(--text-faint, #999);
+}
+
+.pm-ctx-submenu {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: -5px;            /* align the first submenu item with the parent row */
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #d4d4d4);
+    border-radius: 7px;
+    box-shadow: 0 6px 24px var(--shadow, rgba(0,0,0,0.18));
+    padding: 4px;
+    min-width: 158px;
+}
+
+.pm-ctx-parent:hover > .pm-ctx-submenu {
+    display: block;
+}
+
+/* Flip the submenu leftward when there isn't room on the right. */
+.pm-context-menu.pm-ctx-flip .pm-ctx-submenu {
+    left: auto;
+    right: 100%;
+}
+
+/* Thin separator between menu groups. */
+.pm-ctx-separator {
+    height: 1px;
+    background: var(--border, #e0e0e0);
+    margin: 4px 6px;
+    pointer-events: none;
+}
+
+/* Hidden by default — JS toggles to reveal once formatting is copied or the
+   step clipboard has content. */
+.pm-ctx-item.pm-ctx-hidden { display: none; }
+
+/* Disabled menu item — greyed and unclickable. Used for "Reverse connection"
+   and "Delete all connections" on a step with no connectors. */
+.pm-ctx-item.pm-ctx-disabled {
+    color: var(--text-faint, #b0b0b0);
+    cursor: default;
+    opacity: 0.65;
+}
+.pm-ctx-item.pm-ctx-disabled:hover { background: none; }
+.pm-ctx-item.pm-ctx-disabled .pm-ctx-arrow { color: var(--text-faint, #d0d0d0); }
+.pm-ctx-item.pm-ctx-disabled:hover > .pm-ctx-submenu { display: none; }
+
+/* Destructive action — red text so Delete jumps out from the rest of the menu. */
+.pm-ctx-item.pm-ctx-danger { color: #c62828; }
+.pm-ctx-item.pm-ctx-danger:hover { background: #fdf3f3; }
+.pm-ctx-item.pm-ctx-danger svg  { color: #c62828; }
+
+/* Click-to-connect mode: tell the user the canvas wants a click target
+   by switching the cursor to a crosshair. The class is set on the
+   canvas while the mode is active. */
+.pm-canvas.pm-connect-mode,
+.pm-canvas.pm-connect-mode .pm-step,
+.pm-canvas.pm-connect-mode .pm-group,
+.pm-canvas.pm-connect-mode .pm-lane {
+    cursor: crosshair !important;
+}
+
+/* --- Rename input overlay ---------------------------------- */
+.pm-rename-input {
+    position: absolute;
+    z-index: 20;
+    background: #fff;
+    border: 2px solid #0078d4;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: var(--font-size-md, 13px);
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* =============================================================
+   Step-type shape primitives
+   -------------------------------------------------------------
+   Geometry (clip-path / border-radius) for the configurable
+   block-type palette. Size-independent, so the same rules drive
+   the canvas steps (.pm-step[data-shape]), the Settings page
+   shape picker, the toolbar buttons and the right-click "Create
+   new" submenu (each via .pm-shape-preview[data-shape]).
+   Per-shape label padding for canvas steps is set above.
+   The "cloud" shape needs the <clipPath id="pmShapeCloud"> SVG
+   defs block present on the page.
+   ============================================================= */
+[data-shape="rectangle"]     { border-radius: 2px; }
+[data-shape="rounded"]       { border-radius: 8px; }
+[data-shape="pill"]          { border-radius: 999px; }
+[data-shape="circle"]        { border-radius: 50%; }
+[data-shape="cylinder"]      { border-radius: 50% / 16px; }
+[data-shape="subroutine"]    { border-radius: 4px; }
+[data-shape="diamond"]       { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+[data-shape="parallelogram"] { clip-path: polygon(22% 0%, 100% 0%, 78% 100%, 0% 100%); }
+[data-shape="trapezoid"]     { clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%); }
+[data-shape="hexagon"]       { clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); }
+[data-shape="document"]      { clip-path: polygon(0 0, 100% 0, 100% 86%, 75% 100%, 50% 86%, 25% 100%, 0 86%); }
+[data-shape="cloud"]         { clip-path: url(#pmShapeCloud); }
+
+/* Subroutine: the two inset vertical bars of a "predefined process" box.
+   The host (.pm-step is position:absolute, .pm-shape-preview is
+   position:relative) is the containing block for these pseudo-elements. */
+[data-shape="subroutine"]::before,
+[data-shape="subroutine"]::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 2px solid rgba(255, 255, 255, 0.6);
+}
+[data-shape="subroutine"]::before { left: 7px; }
+[data-shape="subroutine"]::after  { right: 7px; }
+
+/* Settings-page shape preview swatch */
+.pm-shape-preview {
+    display: inline-block;
+    position: relative;
+    width: 54px;
+    height: 34px;
+    background: #94a3b8;
+    vertical-align: middle;
+}
+
+/* Toolbar-button shape preview — smaller than the Settings swatch, sized to
+   sit next to the type name on a 36px-ish toolbar button. */
+.pm-tool-btn .pm-tool-shape {
+    width: 22px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* Right-click "Create new" submenu shape preview. */
+.pm-ctx-item .pm-ctx-shape {
+    width: 20px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* =============================================================
+   Dark-mode overrides
+   -------------------------------------------------------------
+   A handful of pale washes are intentionally left hardcoded above
+   (their light value doesn't match any token, so tokenising would
+   shift the light look). On the dark chrome those pale tints would
+   glow, so re-point just their backgrounds/borders here. The light
+   worksheet/canvas content is deliberately NOT touched — the drawing
+   surface stays light in both modes (draw.io style).
+   ============================================================= */
+[data-theme-mode="dark"] .pm-ctx-item.pm-ctx-danger:hover {
+    background: #3a1e1e;   /* dark-red tint replacing the light #fdf3f3 wash */
+}
+[data-theme-mode="dark"] .pm-export-opt:hover {
+    border-color: var(--accent, #6366f1);
+    background: var(--surface-hover, #2a2a2a);
+}

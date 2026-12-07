@@ -1,0 +1,664 @@
+/* Global Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--app-bg, #f5f7fa);
+    color: var(--text, #333);
+    line-height: 1.6;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    padding-bottom: 350px; /* Space for sticky footer */
+    height: calc(100vh - 48px);
+    overflow-y: auto;
+}
+
+/* Header */
+header {
+    background: var(--surface, white);
+    padding: 20px 30px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.1));
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.logo {
+    max-height: 50px;
+    width: auto;
+}
+
+/* TRAP: never a bare `nav` here. These rules predate the module sidebar
+   (includes/app_sidebar.php), which is a <nav> too - `nav a`'s 20px side
+   padding squeezed its 42px icons to nothing on this page only. */
+/* The module header uses the shared font and line height, so it is the same height as
+   every other module's - this page's body line-height of 1.6 made it 0.8px taller (GH #303). */
+body > .header {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: normal;
+}
+
+/* :not(.header-nav) - the module header's nav takes the shared .nav-btn look, like every module (GH #303). */
+nav:not(.app-sidebar):not(.header-nav) {
+    display: flex;
+    gap: 10px;
+}
+
+nav:not(.app-sidebar):not(.header-nav) a {
+    padding: 8px 20px;
+    text-decoration: none;
+    color: var(--text-muted, #5a6c7d);
+    border-radius: 5px;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+
+nav:not(.app-sidebar):not(.header-nav) a:hover {
+    background-color: var(--surface-hover, #f0f2f5);
+    color: var(--text, #2c3e50);
+}
+
+nav:not(.app-sidebar):not(.header-nav) a.active {
+    background-color: var(--accent, #007bff);
+    color: white;
+}
+
+/* Date Display */
+.date-display {
+    background: var(--surface, white);
+    padding: 20px 30px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.1));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.date-display h2 {
+    font-size: var(--font-size-2xl, 18px);
+    color: var(--text, #2c3e50);
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.date-selector-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.date-selector-container label {
+    font-weight: 600;
+    color: var(--text, #2c3e50);
+    white-space: nowrap;
+}
+
+.date-selector-container input[type="date"] , .date-selector-container .di-type-date {
+    padding: 8px 12px;
+    border: 1px solid var(--border, #ced4da);
+    border-radius: 5px;
+    font-size: var(--font-size-lg, 14px);
+    font-family: inherit;
+}
+
+.date-selector-container input[type="date"]:focus , .date-selector-container .di-type-date:focus {
+    outline: none;
+    border-color: var(--accent, #007bff);
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+.btn-today {
+    padding: 8px 16px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--font-size-lg, 14px);
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+
+.btn-today:hover {
+    background-color: #218838;
+}
+
+.btn-pdf {
+    padding: 8px 16px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--font-size-lg, 14px);
+    transition: all 0.3s;
+    white-space: nowrap;
+}
+
+.btn-pdf:hover {
+    background-color: #c82333;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    background: var(--surface, white);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.1));
+}
+
+thead {
+    background-color: var(--surface-2, #f8f9fa);
+}
+
+th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text, #2c3e50);
+    border-bottom: 2px solid var(--border, #e9ecef);
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid var(--border, #e9ecef);
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover {
+    background-color: var(--surface-hover, #f8f9fa);
+}
+
+.loading, .error, .no-data {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted, #6c757d);
+}
+
+.error {
+    color: var(--danger-accent, #dc3545);
+}
+
+/* Status Buttons */
+.status-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.status-btn {
+    padding: 8px 16px;
+    border: 2px solid;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    background: var(--surface, white);
+}
+
+.status-btn.green {
+    border-color: #28a745;
+    color: #28a745;
+}
+
+.status-btn.green:hover {
+    background-color: #28a745;
+    color: white;
+}
+
+.status-btn.green.active {
+    background-color: #28a745;
+    color: white;
+}
+
+.status-btn.amber {
+    border-color: #ffc107;
+    color: #d39e00;
+}
+
+.status-btn.amber:hover {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.status-btn.amber.active {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.status-btn.red {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.status-btn.red:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+.status-btn.red.active {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Row Status Colors */
+tr.status-green {
+    background-color: #f0fff4;
+}
+
+tr.status-amber {
+    background-color: #fff9e6;
+}
+
+tr.status-red {
+    background-color: #fff0f0;
+}
+
+[data-theme-mode="dark"] tr.status-green { background-color: #14261a; }
+[data-theme-mode="dark"] tr.status-amber { background-color: #2a2410; }
+[data-theme-mode="dark"] tr.status-red   { background-color: #2a1416; }
+
+/* Notes Display */
+.notes-display {
+    font-size: var(--font-size-lg, 14px);
+    color: var(--text-muted, #6c757d);
+    max-width: 300px;
+    word-wrap: break-word;
+}
+
+/* Buttons — .btn-primary / .btn-secondary come from inbox.css now.
+   .save-btn is a legacy alias still referenced in some places; keep it
+   as a primary-style button to match the rest of the app. */
+.save-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    font-size: var(--font-size-lg, 14px);
+    background-color: var(--accent, #0078d4);
+    color: white;
+}
+.save-btn:hover { background-color: var(--accent-hover, #005a9e); }
+
+.btn-edit, .btn-delete {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: var(--font-size-md, 13px);
+    font-weight: 500;
+    transition: all 0.3s;
+    margin-right: 5px;
+}
+
+.btn-edit {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.btn-edit:hover {
+    background-color: #117a8b;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+/* Chart Footer - Sticky */
+.chart-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface, white);
+    border-top: 3px solid var(--accent, #007bff);
+    box-shadow: 0 -2px 10px var(--shadow, rgba(0,0,0,0.1));
+    z-index: 100;
+}
+
+.chart-footer-header {
+    padding: 15px 30px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface-2, #f8f9fa);
+    border-bottom: 1px solid var(--border, #e9ecef);
+}
+
+.chart-footer-header:hover {
+    background: var(--surface-hover, #e9ecef);
+}
+
+.chart-footer-header h2 {
+    font-size: var(--font-size-2xl, 18px);
+    color: var(--text, #2c3e50);
+    margin: 0;
+}
+
+.toggle-icon {
+    font-size: var(--font-size-2xl, 18px);
+    color: var(--accent, #007bff);
+    font-weight: bold;
+}
+
+.chart-container-inner {
+    padding: 20px 30px 30px 30px;
+    height: 280px;
+}
+
+#chartContainer canvas {
+    max-height: 100%;
+}
+
+/* Checks Section */
+.checks-section {
+    margin-bottom: 30px;
+}
+
+/* Manage Checks Page */
+.manage-section {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 30px;
+}
+
+@media (max-width: 1200px) {
+    .manage-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* .add-check-form / .checks-list white-card styling removed — the
+   settings page now nests these inside the canonical .tab-content
+   which already provides the white-card surface. Leaving the styling
+   here was double-card-nesting. .add-check-form is unreferenced
+   anywhere in markup; .checks-list lives inside .tab-content. */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text, #2c3e50);
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border, #ced4da);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: var(--font-size-lg, 14px);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="number"]:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent, #007bff);
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+.form-group input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+/* Badges */
+.badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: var(--font-size-sm, 12px);
+    font-weight: 600;
+}
+
+.badge-active {
+    background-color: var(--success-bg, #d4edda);
+    color: var(--success-text, #155724);
+}
+
+.badge-inactive {
+    background-color: var(--danger-bg, #f8d7da);
+    color: var(--danger-text, #721c24);
+}
+
+/* Actions Column */
+.actions {
+    white-space: nowrap;
+}
+
+/* Raise Ticket button (amber/red rows) */
+.raise-ticket-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    font-size: var(--font-size-sm, 12px);
+    font-weight: 500;
+    color: #00838f;
+    background: #e0f7fa;
+    border: 1px solid #b2ebf2;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+.raise-ticket-btn:hover {
+    background: #b2ebf2;
+    border-color: #80deea;
+}
+[data-theme-mode="dark"] .raise-ticket-btn {
+    color: var(--mc-accent);
+    background: var(--mc-accent-soft);
+    border-color: var(--mc-accent-hover);
+}
+
+/* Form fields and base .modal styling come from inbox.css now —
+   only the per-page modal-content sizing + the h2-as-header
+   styling remain here (this module's modals use a plain <h2>
+   inside .modal-content rather than the canonical .modal-header). */
+
+.modal-content {
+    padding: 20px;
+    max-width: 600px;
+}
+
+.modal-content h2 {
+    font-size: var(--font-size-2xl, 18px);
+    font-weight: 600;
+    color: var(--text, #333);
+    margin: 0 0 10px;
+}
+
+.modal-content p {
+    color: var(--text-muted, #6c757d);
+    margin: 0 0 20px;
+    font-size: var(--font-size-lg, 14px);
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: flex-end;
+}
+
+
+/* Responsive Design */
+/* ─── Mobile ──────────────────────────────────────────────────────────────────
+   This module's phone rules live in assets/css/mobile.css, LAYER 26 — the
+   same place every other module's do.
+
+   ⚠️ There used to be a `@media (max-width: 768px)` block HERE, written
+   before the mobile rollout existed. It carried its own `header`, `nav` and
+   `.logo` rules, which the shared mobile layer now owns, and it forced
+   `.status-buttons` into a column — so the three status buttons stacked and
+   ate 144px of every card. Two files describing the same screen is how that
+   happens. Everything worth keeping was folded into LAYER 26; do not start a
+   second one here. */
+
+/* ─── Grouping, routing and attribution (discussion #64) ──────────────────────
+   ⚠️ Everything here is presentation. Assignment on a morning check is routing,
+   not permission: nothing on the server restricts who may complete one, so a
+   label saying "Priya" must never read as a lock. It is deliberately quiet. */
+
+.mc-filter { display: inline-flex; gap: 4px; margin-left: 12px; }
+.mc-filter[hidden] { display: none !important; }
+.mc-filter-btn {
+    border: 1px solid var(--border, #d5dbe1);
+    background: var(--surface, #fff);
+    color: var(--text-muted, #6b7280);
+    /* Matches .btn-today / .btn-pdf exactly: those have no border and 8px/16px
+       padding, so 1px border + 7px/15px lands on the same box height. Change the
+       two together or the row of buttons goes ragged again. */
+    font-size: var(--font-size-lg, 14px); font-weight: 600; padding: 7px 15px;
+    border-radius: 5px; cursor: pointer; white-space: nowrap;
+    transition: background 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.mc-filter-btn:hover { border-color: var(--accent, #0078d4); }
+.mc-filter-btn:active { transform: scale(0.95); }
+.mc-filter-btn.is-on {
+    background: var(--accent, #0078d4);
+    border-color: var(--accent, #0078d4);
+    color: #fff; font-weight: 600;
+}
+
+/* Group heading row. A row rather than a nested table so the columns below it
+   stay aligned with every other group's. */
+.mc-group-row td {
+    background: var(--surface-hover, #f4f6f8);
+    padding: 8px 12px !important;
+    border-top: 1px solid var(--border, #d5dbe1);
+}
+.mc-group-name { font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.mc-group-route {
+    margin-left: 10px; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #6b7280);
+    padding: 2px 8px; border-radius: 10px; background: var(--surface, #fff);
+    border: 1px solid var(--border, #d5dbe1);
+}
+
+/* A check routed to somebody in particular, shown only when it differs from
+   whatever the group heading already said. */
+.mc-assigned {
+    display: inline-block; margin-left: 8px;
+    font-size: var(--font-size-xs, 11px); font-weight: 500;
+    color: var(--text-muted, #6b7280);
+    padding: 1px 7px; border-radius: 9px;
+    background: var(--surface-hover, #eef1f4);
+}
+
+/* Who actually did it. Quiet, because it is a fact after the event rather than
+   an instruction — and it appears on every completed row, so it must not shout. */
+.mc-doneby { margin-top: 6px; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #9ca3af); }
+
+@media (prefers-reduced-motion: reduce) { .mc-filter-btn:active { transform: none; } }
+
+/* ─── One row per check (discussion #64) ──────────────────────────────────────
+   Checked-by and the time are columns rather than text stacked under the status
+   buttons, and the actions are icons in their own column, so a round of twenty
+   checks is twenty lines rather than forty. */
+
+.mc-actions-col { width: 1%; white-space: nowrap; }
+.mc-actions { white-space: nowrap; text-align: right; }
+
+.mc-icon-btn {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 5px;
+    margin-left: 2px;
+    color: var(--text-muted, #666);
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.mc-icon-btn svg { width: 16px; height: 16px; }
+.mc-icon-btn:hover { background: var(--surface-hover, #f0f0f0); color: var(--accent, #00acc1); }
+.mc-icon-btn:active { transform: scale(0.92); }
+/* Undo is a step backwards, so it reads as a caution rather than an action. */
+.mc-icon-clear:hover { color: var(--danger-accent, #c62828); }
+
+/* The undo button is now always present and DISABLED until there is something
+   to undo (it used to be omitted, which made the row change width the moment
+   you set a status). A disabled control has to LOOK disabled, or it is just a
+   button that ignores you — so it fades, loses the pointer, and keeps its hover
+   affordance to itself. */
+.mc-icon-btn:disabled { opacity: 0.35; cursor: default; }
+.mc-icon-btn:disabled:hover {
+    background: none;
+    color: var(--text-muted, #666);
+}
+.mc-icon-btn:disabled:active { transform: none; }
+
+.mc-checked-by, .mc-checked-at { font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); white-space: nowrap; }
+.mc-dash { color: var(--text-faint, #bbb); }
+
+/* Ticket-or-task choice in the raise modal. */
+.mc-kind-toggle { display: inline-flex; gap: 6px; }
+.mc-kind-btn {
+    border: 1px solid var(--border, #ddd);
+    background: var(--surface, #fff);
+    color: var(--text-muted, #666);
+    padding: 7px 18px; border-radius: 6px; cursor: pointer; font-size: var(--font-size-lg, 14px);
+    transition: background 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.mc-kind-btn:hover { border-color: var(--accent, #00acc1); }
+.mc-kind-btn:active { transform: scale(0.96); }
+.mc-kind-btn.is-on {
+    background: var(--accent, #00acc1); border-color: var(--accent, #00acc1);
+    color: #fff; font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-icon-btn:active, .mc-kind-btn:active { transform: none; }
+}
+
+/* GH #383: a check that is not due on the day viewed - greyed, never hidden, and still
+   clickable (a weekly check done a day late is better recorded than not). */
+tr.mc-not-due > td { opacity: 0.55; transition: opacity 0.15s; }
+tr.mc-not-due:hover > td, tr.mc-not-due:focus-within > td { opacity: 0.9; }
+.mc-due-note { display: block; margin-top: 4px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
+.mc-due-note .mc-missed { color: var(--warning-text, #92400e); font-weight: 600; }

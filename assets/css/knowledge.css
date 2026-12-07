@@ -1,0 +1,1978 @@
+/**
+ * Knowledge Base Styles
+ */
+
+.knowledge-container {
+    display: flex;
+    height: calc(100vh - 48px);
+    background: var(--app-bg, #f5f5f5);
+    /* position: relative is the anchor for .sidebar-hover .knowledge-sidebar's
+       absolute positioning — keep it here in both modes so the layout doesn't
+       reflow when the user toggles the preference. */
+    position: relative;
+}
+
+/* Sidebar */
+.knowledge-sidebar {
+    width: 280px;
+    background: var(--surface, white);
+    border-right: 1px solid var(--border, #ddd);
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* Hover mode (Knowledge → Settings → Left panel). The sidebar collapses to a
+   thin 16px hot-zone on the left of the article list; hovering expands it to
+   its full width. Because the sidebar leaves the flex layout (position:
+   absolute), the main article list reflows to fill the freed space.
+   Pattern mirrors the Process Mapper module. */
+.knowledge-container.sidebar-hover .knowledge-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 16px;
+    min-width: 16px;
+    /* ⚠️ MUST BEAT .article-content-header, which is `position: sticky` with a
+       z-index of its own. Both sat at 10, and at EQUAL z-index the later
+       element in the document wins — so the article's sticky header painted
+       straight over the panel as it slid out, and the panel appeared to go
+       underneath the article. In this mode the panel is deliberately an OVERLAY
+       (position: absolute over the content), so it has to be above everything it
+       slides across, not level with it. */
+    z-index: 30;
+    overflow: hidden;
+    transition: width 0.18s ease;
+    box-shadow: 2px 0 8px var(--shadow, rgba(0, 0, 0, 0.12));
+    padding: 0;
+}
+.knowledge-container.sidebar-hover .knowledge-sidebar:hover {
+    width: 280px;
+    padding: 20px;
+    overflow-y: auto;
+}
+/* Fade out the sidebar's children so their left edges don't peek through the
+   16px hot-zone — without this you can see fragments of the search box and
+   tag pills and it looks unfinished. On hover the children fade back in. */
+.knowledge-container.sidebar-hover .knowledge-sidebar > * {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease 0s;
+}
+.knowledge-container.sidebar-hover .knowledge-sidebar:hover > * {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0.08s;
+}
+/* Subtle vertical strip on the collapsed sidebar so users know it's hoverable. */
+.knowledge-container.sidebar-hover .knowledge-sidebar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 36px;
+    border-radius: 2px;
+    background: #bbb;
+    transition: opacity 0.18s;
+    pointer-events: none;
+}
+.knowledge-container.sidebar-hover .knowledge-sidebar:hover::before { opacity: 0; }
+
+.sidebar-section {
+    margin-bottom: 24px;
+}
+
+.sidebar-section h3 {
+    font-size: var(--font-size-lg, 14px);
+    font-weight: 600;
+    color: var(--text, #333);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    font-size: var(--font-size-lg, 14px);
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--accent, #0078d4);
+}
+
+.tag-filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-filter {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--surface-hover, #f0f0f0);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 20px;
+    font-size: var(--font-size-md, 13px);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tag-filter:hover {
+    background: var(--accent-soft, #e8f4fd);
+    border-color: var(--accent, #0078d4);
+}
+
+.tag-filter.active {
+    background: var(--accent, #0078d4);
+    border-color: var(--accent, #0078d4);
+    color: var(--on-accent, white);
+}
+
+.tag-filter .tag-count {
+    margin-left: 6px;
+    font-size: var(--font-size-xs, 11px);
+    opacity: 0.7;
+}
+
+.btn-full {
+    width: 100%;
+}
+
+/* Main content area */
+.knowledge-main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 30px;
+}
+
+/* Article list */
+.article-list-header {
+    display: flex;
+    /* ⚠️ NOT space-between. This row had exactly two children — heading, count —
+       so space-between put one at each end. The layout toggle made it three, and
+       space-between then pushed the count into the middle, hard up against the
+       heading with no gap at all ("Knowledge Articles20 articles"). The heading
+       and the count belong TOGETHER as one label; only the toggle goes right,
+       which it does with its own margin-left: auto. */
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.article-list-header h2 {
+    font-size: var(--font-size-4xl, 24px);
+    color: var(--text, #333);
+}
+
+/* Same size and weight as the heading it sits beside: the two read as one line
+   ("Knowledge Articles  20 articles") rather than as a title with a footnote
+   stuck to it. The colour still separates them, so which is which stays obvious. */
+.article-count {
+    color: var(--text-muted, #666);
+    font-size: var(--font-size-4xl, 24px);
+    font-weight: 600;
+}
+
+.article-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.article-card {
+    background: var(--surface, white);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.08));
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--border, #e0e0e0);
+    position: relative;
+}
+
+/* Bulk-select tick. The whole card opens the article, so the label stops
+   propagation (see knowledge.js); the padding widens the hit area so it is
+   reachable without catching the card. */
+.article-select {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 4px;
+    cursor: pointer;
+    z-index: 1;
+}
+.article-select input { cursor: pointer; }
+
+/* Room for the tick so a long title never runs underneath it. */
+.article-card-title { padding-right: 28px; }
+
+/* ⚠️ The tick is absolutely positioned because a CARD has a corner to put it
+   in. A tree row and a details row do not - they are single lines - so there
+   the same element has to sit in the flow like any other cell, or it lands on
+   top of the text. Same markup everywhere, positioned per view. */
+.kb-tree-article .article-select,
+.kb-details-row .article-select {
+    position: static;
+    padding: 0 6px 0 0;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Selected, and the row the keyboard is on. These are different things: you can
+   move the focus with Ctrl+arrow without selecting anything, and a selection of
+   twelve rows has exactly one focus. */
+.kb-row-selected { background: var(--accent-soft) !important; }
+.article-card.kb-row-selected { outline: 1px solid var(--accent); outline-offset: -1px; }
+.kb-row-focus { box-shadow: inset 2px 0 0 var(--accent); }
+
+.kb-bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    background: var(--accent-soft, #eff6ff);
+    border: 1px solid var(--border, #e0e0e0);
+}
+.kb-bulk-count { font-weight: 600; color: var(--text, #333); }
+.kb-bulk-bar label { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); }
+.kb-bulk-bar select {
+    padding: 6px 10px;
+    border: 1px solid var(--border, #e0e0e0);
+    border-radius: 6px;
+    background: var(--surface, #fff);
+    color: var(--text, #333);
+    font-family: inherit;
+}
+
+.article-card:hover {
+    box-shadow: 0 8px 18px var(--shadow, rgba(0,0,0,0.14));
+    border-color: var(--accent, #0078d4);
+    transform: translateY(-3px);
+}
+
+.article-card-title {
+    font-size: var(--font-size-2xl, 18px);
+    font-weight: 600;
+    color: var(--text, #333);
+    margin-bottom: 8px;
+}
+
+.article-card-preview {
+    color: var(--text-muted, #666);
+    font-size: var(--font-size-lg, 14px);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.article-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-dim, #888);
+}
+
+.article-card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.article-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--accent-soft, #e8f4fd);
+    color: var(--accent, #0078d4);
+    border-radius: 12px;
+    font-size: var(--font-size-xs, 11px);
+    font-weight: 500;
+}
+
+.article-card-info {
+    display: flex;
+    gap: 16px;
+}
+
+/* Article detail view */
+.article-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.article-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* The action buttons carry both an icon and a word. On a desktop the word is
+   the button and the icon would just be decoration; the phone bar hides the
+   word and keeps the icon (mobile.css, layer 17k). Neither is ever shown
+   without the other. */
+.kb-act-icon { display: none; }
+
+.article-content {
+    background: var(--surface, white);
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.08));
+}
+
+.article-content-header {
+    border-bottom: 1px solid var(--border, #e0e0e0);
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.article-content-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text, #333);
+    margin-bottom: 12px;
+}
+
+.article-content-meta {
+    display: flex;
+    gap: 24px;
+    font-size: var(--font-size-lg, 14px);
+    color: var(--text-muted, #666);
+}
+
+.article-content-tags {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.article-content-body {
+    line-height: 1.7;
+    color: var(--text, #333);
+}
+
+.article-content-body h1,
+.article-content-body h2,
+.article-content-body h3 {
+    margin-top: 24px;
+    margin-bottom: 12px;
+}
+
+.article-content-body p {
+    margin-bottom: 16px;
+}
+
+.article-content-body ul,
+.article-content-body ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+}
+
+.article-content-body code {
+    background: var(--surface-2, #f5f5f5);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Consolas', monospace;
+}
+
+.article-content-body pre {
+    background: var(--surface-2, #f5f5f5);
+    padding: 16px;
+    border-radius: 4px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
+/* Editor view */
+.editor-header {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.editor-header h2 {
+    font-size: var(--font-size-4xl, 24px);
+    color: var(--text, #333);
+    margin: 0;
+}
+
+/* Popout toggle: same expand/contract icon-swap pattern as the tickets
+   subject-row .ticket-popout-toggle. */
+.editor-popout-toggle {
+    border: 1px solid var(--border, #ddd);
+    background: var(--surface, white);
+    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    cursor: pointer;
+    color: var(--text-muted, #666);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+.editor-popout-toggle:hover {
+    border-color: var(--kb-accent, #8764b8);
+    color: var(--kb-accent, #8764b8);
+}
+.editor-popout-toggle .popout-icon-contract { display: none; }
+.knowledge-container.editor-popout .editor-popout-toggle .popout-icon-expand   { display: none; }
+.knowledge-container.editor-popout .editor-popout-toggle .popout-icon-contract { display: inline-block; }
+
+/* Pop-out editor: hide the search/tags sidebar so the editor fills the
+   panel, and reflow the editor form into [content | 340px property panel]
+   columns. Same CSS-only DOM-unchanged approach as the tickets popout.
+   In popout mode the editor consumes the full pane height — outer scroll
+   container becomes a flex column that fills its parent, and both panels
+   take the available height with their own internal scroll if needed. */
+.knowledge-container.editor-popout .knowledge-sidebar { display: none; }
+
+.knowledge-container.editor-popout .editor-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.knowledge-container.editor-popout .editor-header {
+    flex-shrink: 0;
+}
+.knowledge-container.editor-popout .editor-form {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    gap: 24px;
+}
+/* Explains what the chosen "who can see this" actually means, under the select.
+   Themed via tokens so it doesn't glow white in dark mode. */
+.editor-properties .field-hint {
+    display: block;
+    margin-top: 5px;
+    font-size: var(--font-size-sm, 12px);
+    line-height: 1.45;
+    font-weight: 400;
+    color: var(--text-dim, #888);
+}
+
+/* The right-hand column: the properties, then the documents/domains/projects
+   block, scrolling together. Outside the popout the wrapper dissolves
+   (display: contents) and `order` keeps properties / editor / documents in the
+   order they always had - see .kb-editor-side in knowledge/index.php.
+   ⚠️ Scoped to .knowledge-container: .editor-form is shared with Change
+   Management, which must keep its block layout. */
+.knowledge-container .editor-form { display: flex; flex-direction: column; }
+.knowledge-container .kb-editor-side { display: contents; }
+.knowledge-container .editor-content { order: 1; }
+.knowledge-container .editor-documents { order: 2; }
+.knowledge-container.editor-popout .kb-editor-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex-shrink: 0;
+    width: 340px;
+    min-height: 0;
+    overflow-y: auto;
+}
+.knowledge-container.editor-popout .editor-properties {
+    flex-shrink: 0;
+    background: var(--surface-2, #fafafa);
+    border: 1px solid var(--border, #e0e0e0);
+    border-radius: 6px;
+    padding: 16px;
+}
+/* Its three link fields wrap in a 340px column instead of overflowing it. */
+.knowledge-container.editor-popout .editor-documents { flex-shrink: 0; }
+
+/* ONE level of box in the pop-out, not three (Ed, 2026-11-08). The pop-out
+   exists to give the editor every pixel, and it had a card (30px padding)
+   holding a bordered properties panel holding bordered Domains and Projects
+   cards. Now: no outer card, and the side column is plain sections divided
+   from the editor by one line - which is kept on purpose, because without it
+   Title and Tags read as part of the article, worst in dark mode where every
+   surface is the same shade. The normal edit screen keeps its single card. */
+.knowledge-container.editor-popout .editor-form {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+}
+.knowledge-container.editor-popout .kb-editor-side {
+    width: 360px;
+    gap: 24px;
+    padding-left: 20px;
+    border-left: 1px solid var(--border, #e0e0e0);
+}
+.knowledge-container.editor-popout .editor-properties {
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}
+.knowledge-container.editor-popout .editor-documents .dl-card,
+.knowledge-container.editor-popout .editor-documents .pl-card {
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin-bottom: 0;
+}
+.knowledge-container.editor-popout .editor-documents .dl-head { padding: 0 0 8px; border-bottom: none; }
+.knowledge-container.editor-popout .editor-documents .dl-body { padding: 0; }
+.knowledge-container.editor-popout .editor-documents .pl-head { padding: 0; }
+.knowledge-container.editor-popout .editor-documents .pl-body { padding: 8px 0 0; }
+/* Inside the property panel, stack the two-column rows vertically so
+   each field gets the full panel width. */
+.knowledge-container.editor-popout .editor-properties .form-row {
+    flex-direction: column !important;
+    gap: 16px !important;
+}
+.knowledge-container.editor-popout .editor-properties .form-row + .form-row {
+    margin-top: 16px;
+}
+
+/* In the narrow right-hand panel, the chips-next-to-label layout that
+   works in the wide regular view gets cramped. Reorder so the layout
+   becomes: [label] / [input] / [chips]. display: contents on the
+   .tag-label-row dissolves the wrapper so the label and the chips
+   become direct flex children of the form-group; then `order` rearranges
+   them around the input container. */
+.knowledge-container.editor-popout .editor-properties .tag-form-group {
+    display: flex;
+    flex-direction: column;
+}
+.knowledge-container.editor-popout .editor-properties .tag-form-group .tag-label-row {
+    display: contents;
+}
+.knowledge-container.editor-popout .editor-properties .tag-form-group > .tag-label-row > .form-label,
+.knowledge-container.editor-popout .editor-properties .tag-form-group > .form-label {
+    order: 1;
+}
+.knowledge-container.editor-popout .editor-properties .tag-form-group > .tag-input-container {
+    order: 2;
+}
+.knowledge-container.editor-popout .editor-properties .tag-form-group > .tag-label-row > .selected-tags,
+.knowledge-container.editor-popout .editor-properties .tag-form-group > .selected-tags {
+    order: 3;
+    justify-content: flex-start;
+    margin-top: 8px;
+}
+.knowledge-container.editor-popout .editor-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.knowledge-container.editor-popout .editor-content > .form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin-bottom: 0;
+}
+/* Make TinyMCE fill the available editor-content height. The default
+   iframe sizing is fixed via init config (~400px); in popout we want it
+   to fill whatever height the flex column gives it. */
+/* TRAP: :not(.tox-fullscreen). Full screen (TinyMCE's own button, and the
+   footer's Full screen, which calls the same command) works by giving the
+   editor an INLINE height; `height: auto !important` beat it and the editor
+   collapsed to its toolbar with the page showing through (Ed, 2026-11-08). */
+.knowledge-container.editor-popout .editor-content .tox-tinymce:not(.tox-fullscreen) {
+    flex: 1;
+    height: auto !important;
+    min-height: 0;
+}
+
+.editor-form {
+    background: var(--surface, white);
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.08));
+}
+
+/* Editor view becomes a flex column so the action row can sit as a real
+   footer below an internally-scrolling content area. The scrollbar then
+   ends at the top of the footer rather than running through it. */
+.article-editor-view {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.editor-scroll {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    /* Restore the padding that .knowledge-main used to provide; we strip
+       that off below so the action row can span the pane edge-to-edge. */
+    padding: 20px 30px;
+    margin: -20px -30px 0;
+}
+
+.editor-actions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    /* Symmetric padding around the buttons: equal top / bottom, and
+       a tighter right inset so the buttons sit closer to the panel edge. */
+    padding: 14px 16px;
+    background: var(--surface, white);
+    border-top: 1px solid var(--border, #e0e0e0);
+    box-shadow: 0 -2px 6px var(--shadow, rgba(0, 0, 0, 0.04));
+    /* Negative horizontal margins to extend the bar to the panel edges
+       (cancels .knowledge-main's 30px padding-x). No negative bottom
+       margin so .knowledge-main's 20px padding-bottom shows as breathing
+       room beneath the footer. */
+    margin: 0 -30px 0;
+}
+
+/* Tag input — the label and the selected chips share a single flex row
+   (chips right-aligned), and the actual text input lives on the row
+   beneath wearing the same .form-input border so the Title and Tags
+   fields line up height-for-height. */
+.tag-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.tag-label-row .form-label {
+    margin-bottom: 0;
+}
+
+.tag-input-container {
+    position: relative;
+}
+
+.selected-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.selected-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    background: var(--accent, #0078d4);
+    color: var(--on-accent, white);
+    border-radius: 10px;
+    font-size: var(--font-size-sm, 12px);
+    line-height: 1.4;
+}
+
+.selected-tag .remove-tag {
+    margin-left: 6px;
+    cursor: pointer;
+    opacity: 0.8;
+    font-weight: bold;
+}
+
+.selected-tag .remove-tag:hover {
+    opacity: 1;
+}
+
+.tag-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    outline: none;
+    font-size: var(--font-size-lg, 14px);
+}
+
+.tag-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--surface, white);
+    border: 1px solid var(--border, #ddd);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+}
+
+.tag-suggestions.active {
+    display: block;
+}
+
+.tag-suggestion {
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: var(--font-size-lg, 14px);
+}
+
+.tag-suggestion:hover {
+    background: var(--surface-hover, #f0f0f0);
+}
+
+.tag-suggestion.new-tag {
+    color: var(--accent, #0078d4);
+    font-style: italic;
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim, #888);
+}
+
+.empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.empty-state-text {
+    font-size: var(--font-size-xl, 16px);
+    margin-bottom: 20px;
+}
+
+/* Button variants */
+.btn-danger {
+    background: var(--danger-accent, #d13438);
+    color: var(--on-accent, white);
+}
+
+.btn-danger:hover {
+    background: #a80000;
+}
+
+/* Loading state for articles */
+.article-list .loading {
+    padding: 40px;
+    text-align: center;
+}
+
+/* No results */
+.no-results {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-dim, #888);
+    font-size: var(--font-size-lg, 14px);
+}
+
+/* Code sample blocks (TinyMCE codesample plugin) */
+.article-content-body pre[class*="language-"] {
+    margin: 16px 0;
+    border-radius: 6px;
+    font-size: var(--font-size-md, 13px);
+}
+
+.article-content-body pre[class*="language-"] code {
+    background: transparent;
+    padding: 0;
+}
+
+/* Prism toolbar styling */
+div.code-toolbar > .toolbar {
+    opacity: 1;
+}
+
+div.code-toolbar > .toolbar > .toolbar-item > button,
+div.code-toolbar > .toolbar > .toolbar-item > span {
+    background: #444;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: var(--font-size-sm, 12px);
+}
+
+/* Knowledge module purple theme overrides */
+.knowledge-container .btn-primary {
+    background: var(--kb-accent, #8764b8);
+    border-color: var(--kb-accent, #8764b8);
+}
+
+.knowledge-container .btn-primary:hover {
+    background: var(--kb-accent-hover, #6b4fa2);
+    border-color: var(--kb-accent-hover, #6b4fa2);
+}
+
+.tag-filter:hover {
+    background: var(--kb-accent-soft, #f3eef8);
+    border-color: var(--kb-accent, #8764b8);
+}
+
+.tag-filter.active {
+    background: var(--kb-accent, #8764b8);
+    border-color: var(--kb-accent, #8764b8);
+    color: var(--kb-on-accent, white);
+}
+
+.knowledge-container .form-input:focus,
+.knowledge-container .tag-input:focus {
+    border-color: var(--kb-accent, #8764b8);
+    box-shadow: 0 0 0 2px rgba(135, 100, 184, 0.1);
+}
+
+/* Sticky article header */
+.article-content-header {
+    position: sticky;
+    top: 0;
+    background: var(--surface, white);
+    z-index: 10;
+    padding: 20px 0;
+    margin: -20px 0 20px 0;
+    border-bottom: 1px solid var(--border, #e0e0e0);
+}
+/* TRAP: sticky pins to the scroll container's CONTENT box, below its padding-top -
+   `.knowledge-main` has 20px on desktop - so `top: 0` left a 20px strip above the
+   pinned title that the article text scrolled through. Pin it 20px higher, flush
+   with the scroller's top. Phones fix the same trap their own way (mobile.css,
+   body[data-kb-view="detail"] .knowledge-main { padding-top: 0 }), so desktop only.
+   Keep this in step with .knowledge-main's padding-top. */
+@media (min-width: 769px) {
+    .article-content-header { top: -20px; }
+}
+
+/* Share dropdown */
+.share-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.btn-share {
+    background: var(--kb-accent, #8764b8);
+    color: var(--kb-on-accent, white);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-lg, 14px);
+    transition: background 0.2s;
+}
+
+.btn-share:hover {
+    background: var(--kb-accent-hover, #6b4fa2);
+}
+
+.btn-share svg {
+    width: 16px;
+    height: 16px;
+}
+
+.share-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    background: var(--surface, white);
+    border-radius: 6px;
+    box-shadow: 0 4px 20px var(--shadow, rgba(0, 0, 0, 0.15));
+    min-width: 180px;
+    z-index: 100;
+    display: none;
+    overflow: hidden;
+}
+
+.share-dropdown-menu.active {
+    display: block;
+}
+
+.share-dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    color: var(--text, #333);
+    text-decoration: none;
+    font-size: var(--font-size-lg, 14px);
+    transition: background 0.15s;
+}
+
+.share-dropdown-menu a:hover {
+    background: var(--surface-hover, #f5f5f5);
+}
+
+.share-dropdown-menu a svg {
+    color: var(--text-muted, #666);
+    flex-shrink: 0;
+}
+
+/* Toast notification */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #333;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: var(--font-size-lg, 14px);
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+/* Share email modal styling */
+#shareEmailModal .modal-header {
+    font-size: var(--font-size-2xl, 18px);
+    font-weight: 600;
+    color: var(--text, #333);
+    margin-bottom: 20px;
+}
+
+#shareEmailModal .modal-header h3 {
+    margin: 0;
+}
+
+#shareEmailModal .form-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 4px;
+    font-size: var(--font-size-lg, 14px);
+    font-family: inherit;
+    resize: vertical;
+}
+
+#shareEmailModal .form-textarea:focus {
+    outline: none;
+    border-color: var(--kb-accent, #8764b8);
+}
+
+#shareEmailModal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border, #e0e0e0);
+}
+
+/* AI Chat Panel */
+.ai-chat-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    display: none;
+}
+
+.ai-chat-overlay.active {
+    display: block;
+}
+
+.ai-chat-panel {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 420px;
+    height: 100vh;
+    background: var(--surface, white);
+    box-shadow: -4px 0 20px var(--shadow, rgba(0, 0, 0, 0.15));
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.3s ease;
+}
+
+.ai-chat-panel.active {
+    right: 0;
+}
+
+.ai-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--kb-accent, #8764b8), var(--kb-accent-hover, #6b4fa2));
+    color: var(--kb-on-accent, white);
+}
+
+.ai-chat-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--font-size-xl, 16px);
+    font-weight: 600;
+}
+
+.ai-chat-close {
+    background: none;
+    border: none;
+    color: var(--kb-on-accent, white);
+    font-size: var(--font-size-4xl, 24px);
+    cursor: pointer;
+    padding: 0 4px;
+    opacity: 0.8;
+}
+
+.ai-chat-close:hover {
+    opacity: 1;
+}
+
+.ai-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ai-chat-welcome {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted, #666);
+    font-size: var(--font-size-lg, 14px);
+    line-height: 1.6;
+}
+
+.ai-chat-message {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ai-chat-message.user {
+    align-items: flex-end;
+}
+
+.ai-chat-message.assistant {
+    align-items: flex-start;
+}
+
+.ai-chat-bubble {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: var(--font-size-lg, 14px);
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+
+.ai-chat-message.user .ai-chat-bubble {
+    background: var(--kb-accent, #8764b8);
+    color: var(--kb-on-accent, white);
+    border-bottom-right-radius: 4px;
+}
+
+.ai-chat-message.assistant .ai-chat-bubble {
+    background: var(--surface-hover, #f0f0f0);
+    color: var(--text, #333);
+    border-bottom-left-radius: 4px;
+}
+
+.ai-chat-bubble p { margin: 0 0 8px 0; }
+.ai-chat-bubble p:last-child { margin-bottom: 0; }
+.ai-chat-bubble ul, .ai-chat-bubble ol { margin: 4px 0; padding-left: 20px; }
+.ai-chat-bubble code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 3px; font-size: var(--font-size-md, 13px); }
+.ai-chat-bubble strong { font-weight: 600; }
+
+.ai-chat-meta {
+    font-size: var(--font-size-xs, 11px);
+    color: var(--text-faint, #999);
+    padding: 0 4px;
+}
+
+.ai-chat-thinking {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--surface-hover, #f0f0f0);
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+    max-width: 85%;
+    font-size: var(--font-size-lg, 14px);
+    color: var(--text-dim, #888);
+}
+
+.ai-chat-thinking .dots {
+    display: flex;
+    gap: 4px;
+}
+
+.ai-chat-thinking .dots span {
+    width: 6px;
+    height: 6px;
+    background: #aaa;
+    border-radius: 50%;
+    animation: dotPulse 1.4s infinite;
+}
+
+.ai-chat-thinking .dots span:nth-child(2) { animation-delay: 0.2s; }
+.ai-chat-thinking .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotPulse {
+    0%, 80%, 100% { opacity: 0.3; }
+    40% { opacity: 1; }
+}
+
+.ai-chat-error {
+    padding: 10px 14px;
+    background: var(--danger-bg, #fce4ec);
+    color: var(--danger-text, #c62828);
+    border-radius: 8px;
+    font-size: var(--font-size-md, 13px);
+}
+
+.ai-chat-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border, #e0e0e0);
+    background: var(--surface-2, #fafafa);
+}
+
+.ai-chat-input-area textarea {
+    flex: 1;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: var(--font-size-lg, 14px);
+    font-family: inherit;
+    resize: none;
+    outline: none;
+}
+
+.ai-chat-input-area textarea:focus {
+    border-color: var(--kb-accent, #8764b8);
+}
+
+.ai-chat-send {
+    width: 42px;
+    height: 42px;
+    border: none;
+    background: var(--kb-accent, #8764b8);
+    color: var(--kb-on-accent, white);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    flex-shrink: 0;
+}
+
+.ai-chat-send:hover {
+    background: var(--kb-accent-hover, #6b4fa2);
+}
+
+.ai-chat-send:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.ai-article-link {
+    color: var(--kb-accent, #7c4daf);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px dashed var(--kb-accent, #7c4daf);
+    transition: color 0.15s, border-color 0.15s;
+}
+.ai-article-link:hover {
+    color: var(--kb-accent-hover, #5a2d8c);
+    border-bottom-style: solid;
+}
+
+/* Recycle Bin Toggle */
+.recycle-bin-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.recycle-bin-toggle.active {
+    background: var(--danger-accent, #d13438);
+    border-color: var(--danger-accent, #d13438);
+    color: var(--on-accent, white);
+}
+
+.recycle-bin-toggle.active:hover {
+    background: #b02a2d;
+}
+
+/* Recycle Bin Notice */
+.recycle-bin-notice {
+    padding: 10px 16px;
+    background: var(--warning-bg, #fff3cd);
+    border: 1px solid var(--warning-border, #ffc107);
+    border-radius: 6px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--warning-text, #856404);
+    margin-bottom: 16px;
+}
+
+/* Recycle Bin Cards */
+.recycle-bin-card {
+    border-left: 4px solid var(--danger-accent, #d13438) !important;
+    opacity: 0.85;
+    cursor: default !important;
+}
+
+.recycle-bin-card:hover {
+    opacity: 1;
+}
+
+.recycle-bin-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.btn-sm {
+    padding: 6px 14px;
+    font-size: var(--font-size-md, 13px);
+}
+
+/* AI Chat Archive Toggle */
+.ai-chat-options {
+    padding: 10px 20px;
+    border-top: 1px solid var(--border, #e0e0e0);
+    background: var(--surface-2, #fafafa);
+    font-size: var(--font-size-md, 13px);
+}
+
+.ai-archive-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: var(--text-muted, #555);
+    user-select: none;
+}
+
+.toggle-label {
+    flex: 1;
+}
+
+.toggle-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #ccc;
+    border-radius: 20px;
+    transition: background 0.2s;
+}
+
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 2px;
+    top: 2px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background: var(--kb-accent, #8764b8);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(16px);
+}
+
+/* Toast notification */
+.kb-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #333;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: var(--font-size-lg, 14px);
+    z-index: 10000;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.kb-toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   "Also allow anyone on the internet" — the opt-in beneath "Who can see this".
+   It is a tickbox rather than a third dropdown choice because reaching the open
+   internet is a different KIND of decision from the other two, and as the last
+   item in a list it read as their peer.
+   --------------------------------------------------------------------------- */
+.kb-audience-public {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text);
+    cursor: pointer;
+}
+.kb-audience-public input { margin: 0; cursor: pointer; }
+
+/* Disabled while "Analysts only" is selected — that combination would mean
+   "on the internet but not visible to analysts", which must stay unsayable. */
+.kb-audience-public.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.kb-audience-public.is-disabled input { cursor: not-allowed; }
+
+/* ---------------------------------------------------------------------------
+   Folder tree. One tree and one list is what Explorer actually is; three view
+   modes would be three renderers to build, test, theme and mobile-proof.
+   --------------------------------------------------------------------------- */
+.kb-folder-tree { display: flex; flex-direction: column; gap: 1px; }
+
+.kb-folder {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text);
+    cursor: pointer;
+}
+.kb-folder:hover { background: var(--surface-hover); }
+.kb-folder.active { background: var(--accent-soft); font-weight: 600; }
+
+/* The name takes the free space so the count sits hard right and the column of
+   numbers lines up however deep the nesting goes. */
+.kb-folder-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kb-folder-count {
+    flex: 0 0 auto;
+    font-size: var(--font-size-xs, 11px);
+    color: var(--text-muted);
+}
+
+/* The + beside the "Folders" heading. */
+.kb-folder-add {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: var(--font-size-xl, 16px);
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+.kb-folder-add:hover { color: var(--text); }
+
+/* ---------------------------------------------------------------------------
+   The access list ("Who can see this").
+   --------------------------------------------------------------------------- */
+.kb-perm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text);
+    cursor: pointer;
+}
+.kb-perm-row input { margin: 0; cursor: pointer; }
+
+.kb-perm-list {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+.kb-perm-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--font-size-md, 13px);
+}
+.kb-perm-entry:last-child { border-bottom: none; }
+.kb-perm-entry-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-perm-entry-kind { flex: 0 0 auto; font-size: var(--font-size-xs, 11px); color: var(--text-muted); text-transform: capitalize; }
+
+.kb-perm-results {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+.kb-perm-results:empty { display: none; }
+.kb-perm-result {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    font-size: var(--font-size-md, 13px);
+    cursor: pointer;
+}
+.kb-perm-result:hover { background: var(--surface-hover); }
+
+/* The 🔑 on a folder row. Hidden until the row is hovered so the tree stays a
+   list of folders rather than a list of buttons. */
+.kb-folder-perm {
+    flex: 0 0 auto;
+    background: none;
+    border: none;
+    padding: 0 2px;
+    font-size: var(--font-size-xs, 11px);
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+}
+.kb-folder:hover .kb-folder-perm,
+.kb-folder-perm:focus { opacity: 1; }
+
+/* ---------------------------------------------------------------------------
+   Drag and drop, and the right-click menu. Desktop only — a phone has neither a
+   hover nor a second button, and everything here is reachable another way.
+   --------------------------------------------------------------------------- */
+/* ⚠️ ONE RULE FOR EVERY KIND OF DROP TARGET.
+
+   There were three near-identical copies of this - one for the left panel, one
+   for the tree, one for the details table - and the FOURTH kind, the folder
+   cards used by the list and cards views, had no rule at all. The class was
+   being added to them the whole time; nothing painted it. Dragging a document
+   onto a folder therefore lit up in two views out of four and gave no feedback
+   whatsoever in the other two, which reads as the drag not working.
+
+   Copies drift, and the way they drift is that one of them never gets written.
+   Keep this as one selector list: a new kind of folder row added later shows up
+   here as a missing selector, not as a silently dead highlight. */
+.kb-folder.drop-target,
+.kb-tree-folder.drop-target,
+.kb-details-folder.drop-target,
+.kb-folder-card.drop-target {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: var(--accent-soft);
+}
+
+/* The thing being dragged fades, so it is obvious WHAT is in flight as well as
+   where it would land. */
+.kb-dragging { opacity: 0.45; }
+.article-card[draggable="true"] { cursor: grab; }
+.article-card[draggable="true"]:active { cursor: grabbing; }
+
+.kb-context-menu {
+    position: fixed;
+    z-index: 2000;
+    min-width: 170px;
+    padding: 4px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    font-size: var(--font-size-md, 13px);
+}
+.kb-context-item {
+    padding: 7px 14px;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.kb-context-item:hover { background: var(--surface-hover); }
+
+/* A small marker in an article title: ↗ shown here by a shortcut, 🔒 carries its
+   own permissions. Both are the "visible and rare" rule — an exception nobody
+   can see from the list is an exception nobody will ever audit. */
+.kb-badge {
+    font-size: var(--font-size-xs, 11px);
+    opacity: 0.75;
+    cursor: help;
+}
+
+/* A draft: not published, so no requester, Help Centre, web chat or AI answer
+   sees it. A word, not an icon - it changes who can read the article. */
+.kb-draft-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: var(--font-size-xs, 11px);
+    font-weight: 600;
+    vertical-align: middle;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+}
+.kb-draft-note {
+    margin: 6px 0 10px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Going into a folder from the main pane: a breadcrumb, then folder rows above
+   the articles. NOT a view mode — see the note in knowledge.js.
+   --------------------------------------------------------------------------- */
+/* ⚠️ It has to be SEEN. The first cut was 13px muted text with no background,
+   floating above the heading — Ed went looking for an "up a level" button while
+   the way back out was already on screen, which is the clearest possible
+   evidence that a control is too quiet. It now reads as a bar. */
+.kb-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: var(--font-size-md, 13px);
+    color: var(--text-muted);
+}
+
+/* Up one level. The trail says where you are and lets you jump anywhere along
+   it; going up ONE step is the commonest move and should not require reading
+   the trail to work out which crumb is the parent. Explorer has both. */
+.kb-crumb-up {
+    flex: 0 0 auto;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: var(--font-size-md, 13px);
+    line-height: 1;
+    padding: 4px 8px;
+    margin-right: 4px;
+    cursor: pointer;
+}
+.kb-crumb-up:hover { background: var(--surface-hover); }
+.kb-breadcrumb a { color: var(--accent); cursor: pointer; }
+.kb-breadcrumb a:hover { text-decoration: underline; }
+/* The last crumb is where you already are, so it is not a link anywhere. */
+.kb-breadcrumb a:last-child {
+    color: var(--text);
+    cursor: default;
+    pointer-events: none;
+}
+.kb-crumb-sep { color: var(--text-muted); }
+
+/* A folder in the list reads as a folder rather than as an article: no preview,
+   no tags, and it opens rather than being read. */
+.kb-folder-card .article-card-title { font-weight: 600; }
+.kb-folder-card:hover { background: var(--surface-hover); }
+
+
+/* ---------------------------------------------------------------------------
+   Main-pane layouts: list (default), cards, tree.
+
+   I argued against three layouts and Ed asked twice having used it — the
+   argument was about duplicating the tree inside a 280px strip, and the main
+   pane is where the room actually is. See knowledge.js.
+   --------------------------------------------------------------------------- */
+.kb-layout-toggle { display: flex; gap: 2px; margin-left: auto; }
+.kb-layout-btn {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: var(--font-size-lg, 14px);
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.kb-layout-btn:hover { background: var(--surface-hover); }
+.kb-layout-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+/* Cards — the System landing page's grid, so the two screens feel like one
+   product rather than two people's ideas. */
+.article-list.kb-layout-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    /* ⚠️ NOT align-items: start. Stretch is the grid default and it is what makes
+       every card in a row the same height AUTOMATICALLY, whatever is in them —
+       which matters now that up to five tags can wrap. `start` sized each card
+       to its own content, which is what left the rows ragged. The min-height
+       below is only a floor for a row of very short cards. */
+}
+/* A card is scanned, not read: the preview is the first thing to go, because at
+   240px wide it is three words and an ellipsis rather than a summary. */
+.kb-layout-cards .article-card-preview { display: none; }
+.kb-layout-cards .article-card-title { font-size: var(--font-size-xl, 16px); }
+.kb-layout-cards .kb-folder-card { min-height: 0; }
+
+/* Tree — the whole shape at once. */
+.article-list.kb-layout-tree { display: block; }
+.kb-tree-folder,
+.kb-tree-article {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text);
+    cursor: pointer;
+}
+.kb-tree-folder { font-weight: 600; }
+.kb-tree-folder:hover,
+.kb-tree-article:hover { background: var(--surface-hover); }
+.kb-tree-folder.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.kb-tree-icon { flex: 0 0 auto; font-size: var(--font-size-sm, 12px); }
+.kb-tree-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Card heights.
+
+   A grid is a grid because the cells line up. Cards were sized by their content,
+   so an article with four tags stood taller than its neighbour with none and the
+   rows went ragged — which is the one thing a grid exists to avoid. Two fixes,
+   both needed: a fixed height so every card matches, and a cap on the tags so
+   the content actually fits inside it (a fixed height alone would just clip).
+   --------------------------------------------------------------------------- */
+.kb-layout-cards .article-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 168px;
+}
+/* ── The order inside a card: title, then who and when, then the tags ──────
+   The shared meta block is `flex; justify-content: space-between` — tags on the
+   left, author and date on the right. That is right for a full-width row and
+   wrong for a 240px card, where the two halves fight: the tags stack one per
+   line and "By (deleted analyst)" wraps onto three.
+
+   So in cards the block becomes a column, REVERSED — the markup is tags-then-
+   info and the card wants info-then-tags — and each part gets the full width
+   instead of half. */
+.kb-layout-cards .article-card-meta {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+/* Author and date on ONE line, and it stays one line: nowrap is the whole
+   point, since wrapping is what was making the cards uneven. */
+.kb-layout-cards .article-card-info {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 10px;
+    white-space: nowrap;
+    min-width: 0;
+}
+/* The author is the part that can be arbitrarily long, so it is the part that
+   gets trimmed — the date must never be the thing pushed off. */
+.kb-layout-cards .article-card-info > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kb-layout-cards .article-card-info > span:last-child { flex: 0 0 auto; }
+
+/* Tags run across the full width of the card and wrap as a group, rather than
+   being squeezed into the half a space-between row would give them. Bounded by
+   the "+N more" pill, so this can never exceed one line in practice. */
+.kb-layout-cards .article-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: 100%;
+}
+
+/* The pill that stands in for the tags not shown. Looks like a tag because it
+   occupies a tag's place, but reads as an action. */
+.article-tag--more {
+    cursor: pointer;
+    opacity: 0.75;
+    font-style: italic;
+}
+.article-tag--more:hover { opacity: 1; }
+
+/* ---------------------------------------------------------------------------
+   Details — Explorer's table view. Columns you can sort, folders always first.
+   --------------------------------------------------------------------------- */
+.article-list.kb-layout-details { display: block; }
+
+.kb-details-row {
+    display: grid;
+    /* ⚠️ FIVE columns, the first for the tick. Every row type must supply that
+       first cell - the header and the folder rows pass an empty one - or the
+       columns below it shift by one and the table stops lining up. */
+    grid-template-columns: 22px minmax(0, 3fr) minmax(0, 1.2fr) 110px minmax(0, 1.5fr);
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    /* ⚠️ A FIXED HEIGHT, not padding. Rows were 34, 38 and 53px depending on
+       whether the row had tags and how tall the pills were — and a table whose
+       rows are different heights is not scannable, which is the only reason to
+       choose a table. The tag cell is clipped to suit (below) rather than being
+       allowed to set the height. */
+    height: 38px;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--font-size-md, 13px);
+    color: var(--text);
+    cursor: pointer;
+}
+.kb-details-row:hover { background: var(--surface-hover); }
+
+/* The header is not a row you can open, and it sticks so the columns stay
+   named when the list is long enough to scroll. */
+.kb-details-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: default;
+}
+.kb-details-head span { cursor: pointer; user-select: none; }
+.kb-details-head:hover { background: var(--surface); }
+
+.kb-details-folder { font-weight: 600; }
+
+/* Every cell truncates rather than wrapping: a table whose rows are different
+   heights because one title is long stops being scannable, which is the only
+   reason to use a table. */
+.kb-details-name,
+.kb-details-author,
+.kb-details-date {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+.kb-details-author,
+.kb-details-date { color: var(--text-muted); }
+.kb-details-tags {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    min-width: 0;
+}
+/* Pills must not be the thing that decides the row height. */
+.kb-details-tags .article-tag {
+    flex: 0 0 auto;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* Every tag in one article, from the "+N more" pill on a card. */
+.kb-tags-modal-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* ---------------------------------------------------------------------------
+   "Who can see this" — a FIXED height, whatever is in it.
+
+   The dialog was sized by its contents, so it grew and shrank as you searched,
+   added somebody, or removed them: the Close button moved under the cursor
+   between one click and the next, and the list jumped while you were reading it.
+   A permissions screen is one you edit repeatedly in a single sitting, which is
+   exactly the case where a dialog that resizes itself is most annoying.
+
+   80% of the window, and the LIST is the part that flexes — so the tickboxes,
+   the explanation and the search box stay put and only the thing that varies
+   scrolls.
+   --------------------------------------------------------------------------- */
+#kbPermModal .modal-content {
+    height: 80vh;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+/* ⚠️ min-height: 0 on every flex ancestor of the scroller. Without it a flex
+   item refuses to shrink below its content, so the list grows the dialog
+   instead of scrolling inside it and the fixed height does nothing. */
+#kbPermModal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+#kbPermModal #kbPermOwnRules {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+#kbPermModal .kb-perm-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+}
+/* The search results are capped rather than flexing: they appear and vanish as
+   you type, and letting them take space from the list would put the jumping
+   back in by another route. */
+#kbPermModal .kb-perm-results { max-height: 180px; flex: 0 0 auto; }
+#kbPermModal .modal-header,
+#kbPermModal .modal-footer { flex: 0 0 auto; }
+
+/* The exceptions report has the same problem for the same reason. */
+#kbExceptionsModal .modal-content {
+    height: 80vh;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+#kbExceptionsModal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+#kbExceptionsModal .kb-perm-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+}
+
+/* Inherited permissions, shown read-only. Visibly not editable: no Remove
+   button and a muted background, so it cannot be mistaken for the list you can
+   change two lines below it. */
+.kb-perm-entry--readonly { opacity: 0.85; }
+#kbPermInherited .kb-perm-list {
+    background: var(--surface-hover);
+    flex: 0 1 auto;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+#kbPermInherited { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+/* Breathing room inside the inherited panel. The two explanatory lines and the
+   list were butting up against each other, so the whole thing read as one
+   undifferentiated block rather than "here is where these come from" / "here is
+   the list" / "here is how to change it". */
+#kbPermInherited .field-hint { margin: 0 0 4px; line-height: 1.5; }
+#kbPermInherited .kb-perm-list { margin-top: 12px; margin-bottom: 12px; }
+#kbPermInherited .no-results { padding: 18px 14px; }
+
+/* ---------------------------------------------------------------------------
+   The history window.
+
+   Fixed height for the same reason the permissions window is: it is opened,
+   read, closed and reopened in one sitting, and a box sized by its contents
+   moves the Close button under the cursor between one click and the next.
+   The LIST scrolls; the heading and the note stay put.
+   --------------------------------------------------------------------------- */
+.kb-audit-content {
+    max-width: 620px;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+.kb-audit-content .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.kb-audit-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+.kb-audit-entry {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--font-size-md, 13px);
+}
+.kb-audit-entry:last-child { border-bottom: none; }
+.kb-audit-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+}
+.kb-audit-action { font-weight: 600; color: var(--text); }
+.kb-audit-when   { color: var(--text-muted); font-size: var(--font-size-sm, 12px); white-space: nowrap; }
+.kb-audit-who    { color: var(--text-muted); margin-top: 2px; }
+.kb-audit-detail { color: var(--text-muted); margin-top: 4px; font-size: var(--font-size-sm, 12px); }
+
+/* ⚠️ The row somebody opened this window to find. An override that reads like
+   every other line is one nobody spots in a list of forty. */
+.kb-audit-override {
+    background: var(--warning-bg);
+    border-left: 3px solid var(--warning-border);
+}
+.kb-audit-override .kb-audit-action { color: var(--warning-text); }
+
+/* Full screen (Ed): just the TinyMCE editor, nothing else. TinyMCE's own
+   fullscreen plugin does the work, but it sits at z-index 1200 and parts of
+   the app (header, floating buttons, toasts) are higher, so while it is on
+   the editor and its menus are lifted above everything. */
+body.kb-editor-fullscreen .tox.tox-tinymce.tox-fullscreen { z-index: 100000; }
+body.kb-editor-fullscreen .tox.tox-tinymce-aux { z-index: 100001; }
+/* Desktop only - a phone already gives the editor the whole screen. */
+@media (max-width: 768px) {
+    .kb-fullscreen-btn { display: none; }
+}

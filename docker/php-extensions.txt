@@ -1,0 +1,30 @@
+# PHP extensions the official image must have (GH #207).
+#
+# The base image (php:8.4-apache) ships only the extensions PHP builds in by
+# default - curl, mbstring, openssl, sodium, dom, simplexml, fileinfo and the
+# rest. Anything FreeITSM needs beyond those is listed here. The Dockerfile
+# installs every one, then REFUSES TO FINISH THE BUILD if any of them does not
+# load, so a broken image can never be published.
+#
+# tests/docker-php-extensions.php checks the other direction: every extension the
+# code calls is either in this list or under "not in the image" below, with the
+# reason. Add a feature that needs a new extension and that test fails until the
+# image has it.
+#
+# One extension per line; # starts a comment.
+
+pdo_mysql   # the database
+ldap        # LDAP / Active Directory sign-in and directory sync
+zip         # LMS SCORM course upload, RFP Builder .docx text, document search in .docx/.xlsx
+intl        # Domains: international domain names (xn--)
+gd          # Files thumbnails (GH #424): shrinking pictures, and re-encoding every thumbnail a browser sends - with JPEG and WebP
+exif        # Files thumbnails: turning phone photos upright from their EXIF orientation
+
+# NOT IN THE IMAGE, ON PURPOSE
+# (none)
+#
+# imap is NOT needed, and must not come back. PHP 8.4 removed it from PHP itself
+# and Debian 13 no longer packages the C library it is built on, so Basic IMAP
+# mailboxes now read through includes/imap_client.php, which speaks IMAP in plain
+# PHP (GH #257, #259). tests/docker-php-extensions.php fails if an imap_*() call
+# reappears, because imap is neither installed nor excluded here.

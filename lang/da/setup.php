@@ -1,0 +1,122 @@
+<?php
+/**
+ * FreeITSM — setup strings (da).
+ *
+ * Keys mirror lang/en/setup.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php da
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
+ */
+
+return [
+    'title' => 'FreeITSM-opsætning',
+    'heading' => 'Kontrol af opsætning',
+    'storage' => [
+        'heading' => 'Stop — filer, du uploader, slettes hver gang du opdaterer',
+        'explain' => 'FreeITSM kører i Docker, og nogle af de mapper, systemet gemmer uploadede filer i, ligger inde i containeren i stedet for på et Docker-volume. Når FreeITSM opdateres, bygges containeren op igen, og alt inde i den kastes væk. Din database ligger på et volume og overlever, så bagefter ville dine vedhæftede filer stadig stå på listen, mens selve filerne var væk. To minutter nu forhindrer det for altid.',
+        'encryption_key' => 'Det gælder også din krypteringsnøgle. Går den tabt, tager gemte postkasseadgangskoder og integrationsoplysninger ikke skade, men de kan aldrig læses igen, og hver enkelt skal indtastes forfra.',
+        'existing_install' => 'Denne installation er allerede i brug, så du må ikke bare tilføje dette og bygge om. Kopiér først mapperne ud af den kørende container — at tilføje et volume redder ikke filer, der allerede ligger inde i den. System → Fejlsøgningsværktøjer → D013 giver dig kommandoerne i den rigtige rækkefølge.',
+        'step1' => '1. Opret en ny fil ved navn docker-compose.override.yml i samme mappe som docker-compose.yml med præcis dette indhold. Redigér ikke docker-compose.yml selv — den fil erstattes, når du opdaterer, og dine ændringer ville gå tabt eller blokere opdateringen. FreeITSM læser override-filen automatisk.',
+        'step2' => '2. Tag den i brug:',
+        'foot' => 'Genindlæs så denne side — beskeden er væk. Der skal ikke ændres andet, og det koster dig ingenting at gøre det nu, fordi der endnu ikke er gemt noget i disse mapper.',
+        'foot_in_use' => 'Genindlæs så denne side — beskeden er væk. Spring ikke kopieringen ovenfor over: der ligger allerede filer i mapperne, og bygger du om uden at kopiere dem ud først, slettes de for altid.',
+    ],
+    'summary' => [
+        'passed' => '{n} bestået',
+        'warning' => '{n} advarsel',
+        'warnings' => '{n} advarsler',
+        'failed' => '{n} mislykkedes',
+    ],
+    'checks' => [
+        'config' => 'config.php',
+        'db_config' => 'db_config.php',
+        'db_connection' => 'Databaseforbindelse',
+        'encryption_key' => 'Krypteringsnøgle',
+        'ssl_verify' => 'Kontrol af HTTPS-certifikat',
+        'ca_bundle_ini' => 'CA-bundt i php.ini',
+        'display_errors' => 'Visning af fejl',
+        'php_version' => 'PHP-version',
+        'php_extension' => 'PHP-udvidelse: {ext}',
+        'php_extension_optional' => 'PHP-udvidelse: {ext} (valgfri)',
+        'storage_persistence' => 'Vedvarende lagring (Docker)',
+    ],
+    'detail' => [
+        'found' => 'Fundet',
+        'storage_persisted' => 'Alle mapper med uploadede filer ligger på lagring, der overlever en genopbygning',
+        'storage_at_risk' => 'Ligger IKKE på et Docker-volume og tømmes ved hver genopbygning: {dirs} — tilføj et volume til hver af disse nu, før der gemmes noget i dem',
+        'storage_at_risk_masked' => '{n} mapper med uploadede filer ville ikke overleve en opdatering',
+        'config_not_found' => 'Ikke fundet — kopiér config.php til programmets rodmappe',
+        'db_config_not_found' => 'Ikke fundet på: {path}',
+        'db_config_path_unset' => 'Variablen $db_config_path er ikke sat i config.php',
+        'db_connected' => 'Forbundet (driver: {driver})',
+        'db_constants_undefined' => 'Databasekonstanter er ikke defineret — tjek db_config.php',
+        'encryption_key_missing' => 'Ikke fundet på: {path} — nødvendig for at kryptere følsomme indstillinger',
+        'encryption_key_undefined' => 'ENCRYPTION_KEY_PATH er ikke defineret i includes/encryption.php',
+        'ssl_enabled' => 'Slået til',
+        'ssl_verified' => 'Slået til og virker — et live HTTPS-kald fik sit certifikat kontrolleret (CA-bundt: {bundle})',
+        'ssl_broken' => 'Slået til, men serveren kunne ikke kontrollere et certifikat — udgående HTTPS (e-mail, AI, webhooks, login) vil mislykkes. Nemmeste løsning: læg en cacert.pem-fil i programmets includes/-mappe (hentes fra https://curl.se/ca/cacert.pem) — ingen ændringer i php.ini er nødvendige. Fejl: {error}',
+        'ssl_untested' => 'Slået til, men et live testkald kunne ikke gennemføres (ingen udgående netværksforbindelse?), så kontrollen kunne ikke bekræftes. Fejl: {error}',
+        'ssl_bundle_system' => 'systemets certifikatlager',
+        'help_link' => 'Sådan løser du det — vejledning om HTTPS-certifikater →',
+        'ca_ini_status' => 'curl.cainfo: {curl} · openssl.cafile: {ossl}',
+        'ca_ini_none' => 'ikke sat',
+        'ca_ini_missing' => '{path} (filen mangler!)',
+        'ca_ini_note_fix' => ' — ret stien, eller sæt indstillingen som kommentar i php.ini.',
+        'ca_ini_note_fallback' => ' — valgfrit: FreeITSM falder tilbage på sin medfølgende CA-liste (Windows) eller styresystemets certifikatlager (Linux). Bemærk, at dette afspejler webserverens PHP; baggrundsprocessen bruger en separat php.ini til kommandolinjen.',
+        'ssl_disabled' => 'Slået fra — slå den til i drift (sæt SSL_VERIFY_PEER til true i config.php)',
+        'ssl_undefined' => 'SSL_VERIFY_PEER er ikke defineret i config.php',
+        'display_errors_enabled' => 'Slået til — slå den fra i drift (sæt display_errors til 0 i config.php)',
+        'display_errors_disabled' => 'Slået fra',
+        'php_version_ok' => '{version}',
+        'php_version_too_low' => '{version} — PHP 8.1 eller nyere er påkrævet',
+        'php_version_eol' => '{version} — stadig understøttet, men denne udgave har ikke fået sikkerhedsopdateringer, siden den nåede sin udløbsdato. PHP 8.3 eller 8.4 anbefales.',
+        'extension_loaded' => 'Indlæst',
+        'extension_not_loaded' => 'Ikke indlæst — slå den til i php.ini',
+        'pdo_mysql_not_loaded' => 'Ikke indlæst — slå pdo_mysql til i php.ini',
+        'ldap_not_loaded' => 'Ikke indlæst — kun nødvendig til LDAP / Active Directory-login og katalogsynkronisering. Aktivér extension=ldap, hvis du bruger dem.',
+        'zip_not_loaded' => 'Ikke indlæst — nødvendig for at uploade LMS-kurser (SCORM), læse Word-filer i RFP Builder og søge i .docx- og .xlsx-vedhæftninger.',
+        'intl_not_loaded' => 'Ikke indlæst — kun nødvendig til internationale domænenavne (som münchen.de) i Domæner.',
+        'db_config_not_found_masked' => 'Ikke fundet på den sti, der er sat i config.php',
+        'ssl_verified_masked' => 'Slået til og virker — et live HTTPS-kald fik sit certifikat kontrolleret',
+        'ssl_broken_masked' => 'Slået til, men serveren kunne ikke kontrollere et certifikat — udgående HTTPS (e-mail, AI, webhooks, login) vil mislykkes. Log ind som administrator for at se fejlen.',
+        'ssl_untested_masked' => 'Slået til, men et live testkald kunne ikke gennemføres, så kontrollen kunne ikke bekræftes.',
+        'db_error_masked' => 'Kunne ikke forbinde — log ind som administrator for at se hele fejlen',
+        'encryption_key_missing_masked' => 'Ikke fundet — nødvendig for at kryptere følsomme indstillinger',
+        'ca_ini_masked_ok' => 'Konfigureret',
+        'ca_ini_masked_broken' => 'Sat, men peger på en fil, der ikke findes — ret stien, eller sæt indstillingen som kommentar i php.ini.',
+        'php_version_ok_masked' => 'Opfylder kravet',
+        'php_version_too_low_masked' => 'For gammel — PHP 8.1 eller nyere er påkrævet',
+        'php_version_eol_masked' => 'Understøttet, men denne udgave har nået sin udløbsdato og får ikke længere sikkerhedsopdateringer. Log ind som administrator for at se versionen.',
+    ],
+    'locked' => [
+        'notice' => 'Opsætningen er fuldført på denne installation, så stier, forbindelsesfejl og loginoplysninger er skjult. Log ind som administrator for at se alle detaljer.',
+    ],
+    'db_verify' => [
+        'heading' => 'Databasekontrol',
+        'intro' => 'Kontrollér databasen og opret automatisk tabeller eller kolonner, der mangler.',
+        'run' => 'Kør',
+    ],
+    'login' => [
+        'heading' => 'Standardlogin',
+        'intro' => 'Der oprettes en standardadministratorkonto, når du kører Kontrollér database.',
+        'username' => 'Brugernavn:',
+        'password' => 'Adgangskode:',
+    ],
+    'footer' => [
+        'warning' => 'Når dit system er sat i drift, bør du slette mappen {folder} af sikkerhedshensyn.',
+        'signature' => 'FreeITSM kontrol af opsætning',
+    ],
+    'js' => [
+        'running' => 'Kører...',
+        'run' => 'Kør',
+        'tables_checked' => '{n} tabeller kontrolleret:',
+        'ok' => '{n} i orden',
+        'created' => '{n} oprettet',
+        'updated' => '{n} opdateret',
+        'errors' => '{n} fejl',
+        'unknown_error' => 'Ukendt fejl',
+        'verify_failed' => 'Kunne ikke køre databasekontrollen: {error}',
+    ],
+];
