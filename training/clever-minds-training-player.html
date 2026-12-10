@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clever Minds — संपूर्ण प्रशिक्षण वीडियो (हिन्दी)</title>
+  <style>
+    :root {
+      --bg: #07111d;
+      --panel: #0d1b2a;
+      --panel-2: #13263d;
+      --border: #1e3a5f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --brand: #0c5679;
+      --brand-2: #0e7490;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 15% 0%, #0d2742 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Nirmala UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    body {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 18px;
+      background: rgba(8, 20, 33, 0.96);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img { height: 28px; width: auto; display: block; flex-shrink: 0; }
+    .brand-badge {
+      font-size: 11.5px;
+      background: #0c5679;
+      color: #e0f2fe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: #18324f; }
+    .btn.primary { background: linear-gradient(135deg, var(--brand), var(--brand-2)); border-color: #38bdf8; font-weight: 600; }
+    .btn.active { background: #0c5679; border-color: var(--accent); color: #fff; }
+
+    .layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 14px;
+      padding: 12px 18px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .player-wrap {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 0;
+      height: 100%;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: linear-gradient(135deg, #07111d, #0b243b);
+      overflow: hidden;
+      user-select: none;
+      display: grid;
+      grid-template-columns: 1fr 275px;
+      grid-template-rows: 38px 1fr auto;
+      gap: 8px;
+      padding: 8px 12px 10px;
+    }
+
+    .stage-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 20, 33, 0.92);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0 12px;
+      min-width: 0;
+    }
+    .stage-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .stage-badge {
+      background: #0c5679;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .stage-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .shot-frame {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      min-width: 0;
+    }
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .intro-card {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #0b1929, #0c4461);
+      padding: 24px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      z-index: 4;
+    }
+    .intro-card.hidden { display: none; }
+    .intro-card img { height: 48px; width: auto; align-self: flex-start; }
+
+    .highlight-box {
+      position: absolute;
+      border: 3px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border-radius: 8px;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), 0 0 18px rgba(56, 189, 248, 0.45);
+      pointer-events: none;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+      animation: pulseBox 1.6s ease-in-out infinite;
+    }
+    .highlight-box.hidden { opacity: 0; }
+    @keyframes pulseBox {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(56,189,248,0.28), 0 0 14px rgba(56,189,248,0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(56,189,248,0.12), 0 0 24px rgba(56,189,248,0.75); }
+    }
+
+    .sim-cursor {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      z-index: 6;
+      pointer-events: none;
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sim-cursor.hidden { opacity: 0; }
+    .cursor-ripple {
+      position: absolute;
+      left: -8px;
+      top: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      animation: ripple 1s ease-out infinite;
+    }
+    @keyframes ripple {
+      0% { transform: scale(0.5); opacity: 0.95; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .guide-panel {
+      background: #0d1b2a;
+      border: 1px solid #1e3a5f;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .guide-head {
+      background: linear-gradient(90deg, #0c5679, #0e7490);
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .guide-steps {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .guide-step {
+      background: #13263d;
+      border: 1px solid #274c77;
+      border-left: 3px solid #38bdf8;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .guide-foot {
+      margin: 0 8px 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: #0a1929;
+      border: 1px solid #22c55e;
+      font-size: 11px;
+      color: #86efac;
+      flex-shrink: 0;
+    }
+
+    .subtitle-overlay {
+      grid-column: 1 / -1;
+      background: rgba(11, 23, 38, 0.95);
+      border: 1px solid #1e3a5f;
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: clamp(12px, 1.15vw, 15px);
+      line-height: 1.4;
+      color: #f8fafc;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .subtitle-overlay.hidden { display: none; }
+
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 17, 29, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 20;
+      backdrop-filter: blur(3px);
+      cursor: pointer;
+    }
+    .start-overlay.hidden { display: none; }
+    .big-play {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #0c5679);
+      border: 3px solid #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #fff;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.55);
+    }
+
+    .controls {
+      padding: 8px 14px 10px;
+      background: #091523;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .scrubber-row { display: flex; align-items: center; gap: 10px; }
+    .scrubber {
+      position: relative;
+      flex: 1;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      border-radius: 999px;
+    }
+    .time-txt {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 86px;
+      text-align: right;
+    }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select.ctrl-sel {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-family: inherit;
+      max-width: 195px;
+    }
+    .voice-pill {
+      font-size: 11px;
+      color: #86efac;
+      background: rgba(21, 128, 61, 0.22);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 8px;
+      border-radius: 6px;
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .playlist {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .playlist h2 { margin: 0 0 2px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .chap-item {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #1e293b;
+      background: #0f2033;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chap-item:hover { border-color: var(--accent); background: #142a42; }
+    .chap-item.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(12, 86, 121, 0.55), rgba(14, 116, 144, 0.35));
+    }
+    .chap-top { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+    .chap-title { font-size: 12.5px; font-weight: 700; }
+
+    @media (max-width: 980px) {
+      body { height: auto; overflow: auto; }
+      .layout { grid-template-columns: 1fr; height: auto; }
+      .player-wrap { height: auto; }
+      .stage { aspect-ratio: 16 / 10; grid-template-columns: 1fr; grid-template-rows: 36px 1fr auto auto; }
+      .guide-panel { max-height: 150px; }
+      .playlist { max-height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="clever-minds-logo.png" alt="Clever Minds" />
+      <span class="brand-badge">संपूर्ण प्रशिक्षण वीडियो (हिन्दी Voiceover • सभी 28 मॉड्यूल्स)</span>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="clever-minds-training-hi.mp4" download>⬇ MP4 डाउनलोड</a>
+      <a class="btn primary" href="../index.php">🚀 लाइव सिस्टम खोलें</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="player-wrap">
+      <div class="stage" id="stage">
+        <div class="stage-header">
+          <div class="stage-header-left">
+            <span class="stage-badge" id="stageBadge">परिचय</span>
+            <span class="stage-title" id="stageTitle">Clever Minds IT Service Desk — लाइव प्रशिक्षण</span>
+          </div>
+          <span style="font-size:11.5px;color:#7dd3fc;font-weight:600;" id="stepProg">स्टेप 1 / 37</span>
+        </div>
+
+        <div class="shot-frame" id="shotFrame">
+          <img id="shotImg" src="shots/01_home.png" alt="Live screen" />
+          <div class="intro-card" id="introCard">
+            <img src="clever-minds-logo.png" alt="Clever Minds" />
+            <h2 id="introHeading" style="margin:0;font-size:22px;">Clever Minds IT Service Desk — संपूर्ण हिंदी प्रशिक्षण</h2>
+            <p id="introSub" style="margin:0;color:#bae6fd;font-size:13.5px;line-height:1.5;">टिकट कैसे बनाएँ, Asset कैसे जोड़ें व असाइन करें, और सभी 28 मॉड्यूल की असली लाइव वेबसाइट स्क्रीन के साथ स्टेप-बाय-स्टेप ट्रेनिंग।</p>
+          </div>
+          <div class="highlight-box hidden" id="highlightBox"></div>
+          <div class="sim-cursor hidden" id="simCursor">
+            <div class="cursor-ripple"></div>
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path d="M4 2 L4 20 L9 15 L13 22 L16 20.5 L12 13.5 L19 13.5 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+            </svg>
+          </div>
+        </div>
+
+        <aside class="guide-panel">
+          <div class="guide-head">लाइन-बाय-लाइन मुख्य चरण (Steps)</div>
+          <div class="guide-steps" id="guideSteps"></div>
+          <div class="guide-foot">Clever Minds Live UI — वास्तविक प्रोजेक्ट स्क्रीनशॉट</div>
+        </aside>
+
+        <div class="subtitle-overlay" id="subtitleBox"></div>
+
+        <div class="start-overlay" id="startOverlay">
+          <div class="big-play">▶</div>
+          <div style="font-size:18px;font-weight:700;">प्रशिक्षण वीडियो चलाएँ (हिन्दी आवाज़ के साथ)</div>
+          <div style="font-size:12.5px;color:#cbd5e1;">टिकट बनाना • एसेट जोड़ना • सभी 28 मॉड्यूल लाइन-बाय-लाइन</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="scrubber-row">
+          <div class="scrubber" id="scrubber"><div class="scrubber-fill" id="scrubberFill"></div></div>
+          <div class="time-txt" id="timeTxt">00:00 / 00:00</div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-group">
+            <button class="btn primary" id="btnPlay">▶ चलाएँ</button>
+            <button class="btn" id="btnPrev">⏮ पिछला</button>
+            <button class="btn" id="btnNext">अगला ⏭</button>
+            <button class="btn active" id="btnVoice">🔊 आवाज़ चालू</button>
+            <button class="btn active" id="btnCC">💬 सबटायटल</button>
+          </div>
+          <div class="ctrl-group">
+            <select class="ctrl-sel" id="voiceSelect" title="Voice"></select>
+            <select class="ctrl-sel" id="speedSelect" title="Speed">
+              <option value="0.9">0.9x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+            </select>
+            <span class="voice-pill" id="voiceStatus">Voiceover तैयार है</span>
+            <button class="btn" id="btnFs">⛶ फ़ुलस्क्रीन</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="playlist">
+      <h2>सभी 28 मॉड्यूल (Line by Line) <span style="font-size:11.5px;color:#94a3b8;" id="chapCounter">1 / 37</span></h2>
+      <div id="playlistItems"></div>
+    </aside>
+  </main>
+
+  <script>
+    // Each scene has both Devanagari Hindi (for subtitles + hi-IN TTS) and phonetic Hinglish (fallback for en-IN / English TTS so audio NEVER goes silent or cuts off).
+    const SCENES = [
+      { type:"intro", badge:"परिचय", title:"Clever Minds IT Service Desk — लाइव प्रशिक्षण", dur:11,
+        steps:["1. टिकट कैसे बनाएँ व हल करें","2. नया Asset जोड़ें व Assign करें","3. सभी 28 मॉड्यूल लाइन-बाय-लाइन सीखें"],
+        text:"नमस्ते! Clever Minds IT Service Desk के संपूर्ण हिंदी प्रशिक्षण में आपका स्वागत है। आइए सीधे लाइव वेबसाइट पर देखते हैं कि हर मॉड्यूल कैसे काम करता है।",
+        speechEn:"Namaste! Clever Minds IT Service Desk ke sampoorna Hindi prashikshan mein aapka swagat hai. Aaiye seedhe live website par dekhte hain ki har module kaise kaam karta hai." },
+
+      { img:"shots/01_home.png", badge:"मॉड्यूल 01", title:"Home Screen — सभी 28 मॉड्यूल्स एक जगह", dur:12, box:[348,236,324,42],
+        steps:["1. लॉगिन के बाद Home स्क्रीन खुलती है","2. ऊपर सर्च बार (/) में मॉड्यूल का नाम लिखें","3. किसी भी टाइल पर क्लिक करके मॉड्यूल खोलें"],
+        text:"लॉगिन करने के बाद होम स्क्रीन पर सभी 28 मॉड्यूल दिखाई देते हैं। आप ऊपर फ़िल्टर बॉक्स में नाम लिखकर किसी भी मॉड्यूल को तुरंत खोजकर खोल सकते हैं।",
+        speechEn:"Login karne ke baad Home screen par sabhi 28 modules dikhai dete hain. Aap upar filter box mein naam likh kar kisi bhi module ko turant khoj kar khol sakte hain." },
+
+      { img:"shots/02_watchtower.png", badge:"मॉड्यूल 02", title:"Watchtower — लाइव अलर्ट डैशबोर्ड", dur:13, box:[355,205,310,190],
+        steps:["1. दाएँ ऊपर Mine, My team या Everyone चुनें","2. Tickets, Changes, Assets के लाइव काउंट देखें","3. लाल/पीले चेतावनी कार्ड पर क्लिक कर तुरंत खुलें"],
+        text:"Watchtower पूरे सिस्टम का लाइव अलर्ट डैशबोर्ड है। यहाँ एक ही नज़र में खुले टिकट, SLA चेतावनी, लंबित बदलाव और लीज़ अलर्ट दिखाई देते हैं।",
+        speechEn:"Watchtower poore system ka live alert dashboard hai. Yahan ek hi nazar mein khule tickets, SLA warning, pending changes aur lease alerts dikhai dete hain." },
+
+      { img:"shots/03_tickets_inbox.png", badge:"मॉड्यूल 03", title:"Tickets — 3-पैन इनबॉक्स व फ़ोल्डर", dur:12, box:[948,52,56,32],
+        steps:["1. बाएँ: Department, Team व Analyst फ़ोल्डर","2. बीच में: सभी टिकटों की लाइव सूची व सर्च","3. ऊपर दाएँ 'New' से नया टिकट बनाएँ"],
+        text:"Tickets मॉड्यूल Outlook जैसा तीन-पैन इनबॉक्स देता है। बाएँ फ़ोल्डर, बीच में टिकट सूची और ऊपर दाएँ New बटन से नया टिकट बनाने का विकल्प मिलता है।",
+        speechEn:"Tickets module Outlook jaisa teen-pane inbox deta hai. Baayein folders, beech mein ticket list aur upar daayein New button se naya ticket banane ka option milta hai." },
+
+      { img:"shots/04_tickets_new.png", badge:"मॉड्यूल 03 (Create)", title:"नया Ticket कैसे बनाएँ? (Step-by-Step)", dur:14, box:[656,562,102,34],
+        steps:["1. ऊपर दाएँ 'New' बटन दबाकर फॉर्म खोलें","2. Requester चुनें और Subject लिखें","3. Department, Type, Priority व Description भरें","4. नीचे 'Create Ticket' बटन पर क्लिक करें"],
+        text:"नया टिकट बनाने के लिए New बटन दबाएँ। Requester चुनें, Subject लिखें, Department, Type और Priority चुनें, फिर विवरण भरकर Create Ticket पर क्लिक करें।",
+        speechEn:"Naya ticket banane ke liye New button dabayein. Requester chunein, Subject likhein, Department, Type aur Priority chunein, phir description bhar kar Create Ticket par click karein." },
+
+      { img:"shots/05_tickets_created.png", badge:"मॉड्यूल 03 (Work)", title:"Ticket बनने के बाद काम कैसे करें?", dur:14, box:[522,82,475,250],
+        steps:["1. नया Ticket ID (MOU-625-56067) जनरेट हुआ","2. Ticket Properties से Status व Owner बदलें","3. 'Add note' से आंतरिक नोट या 'Reply' भेजें","4. सुझाई गई Checklist एक क्लिक में अटैच करें"],
+        text:"टिकट बनते ही नया नंबर मिल जाता है। आप Ticket Properties से Owner और Status बदल सकते हैं, Add note या Reply कर सकते हैं, और सुझाई गई Checklist जोड़ सकते हैं।",
+        speechEn:"Ticket bante hi naya number mil jata hai. Aap Ticket Properties se Owner aur Status badal sakte hain, Add note ya Reply kar sakte hain, aur suggested Checklist jod sakte hain." },
+
+      { img:"shots/06_portal_login.png", badge:"पोर्टल (End Users)", title:"Self-Service Portal — कर्मचारियों के लिए", dur:12, box:[360,405,295,45],
+        steps:["1. कर्मचारी Email व Password से लॉगिन करें","2. नया टिकट या अनुरोध फ़ॉर्म खुद सबमिट करें","3. अपने टिकट का लाइव स्टेटस व जवाब देखें"],
+        text:"कर्मचारियों के लिए अलग Self-Service Portal है। यहाँ स्टाफ अपने ईमेल से लॉगिन करके खुद नया टिकट दर्ज कर सकते हैं और अपने टिकट का स्टेटस देख सकते हैं।",
+        speechEn:"Karmchariyon ke liye alag Self-Service Portal hai. Yahan staff apne email se login karke khud naya ticket darj kar sakte hain aur apne ticket ka status dekh sakte hain." },
+
+      { img:"shots/07_assets_list.png", badge:"मॉड्यूल 04", title:"Assets — संपत्ति प्रबंधन सूची", dur:12, box:[948,50,56,32],
+        steps:["1. बाएँ सभी लैपटॉप, डेस्कटॉप व सर्वर दिखते हैं","2. ऊपर Table, Leases, Consumables व Scan टैब","3. नया उपकरण जोड़ने के लिए 'New' दबाएँ"],
+        text:"Assets मॉड्यूल में कंपनी के सभी लैपटॉप, डेस्कटॉप, मॉनिटर और सर्वर दिखते हैं। ऊपर से आप Table, Leases, Consumables या QR Scan पेज पर जा सकते हैं।",
+        speechEn:"Assets module mein company ke sabhi laptop, desktop, monitor aur server dikhte hain. Upar se aap Table, Leases, Consumables ya QR Scan page par ja sakte hain." },
+
+      { img:"shots/08_assets_new.png", badge:"मॉड्यूल 04 (Create)", title:"नया Asset कैसे बनाएँ? (Step-by-Step)", dur:14, box:[632,535,55,32],
+        steps:["1. 'New' बटन दबाकर Add an asset खोलें","2. Name (Hostname), Asset tag व Type चुनें","3. Status, Location, Model व Serial भरें","4. 'Save' पर क्लिक करके Asset सुरक्षित करें"],
+        text:"नया Asset जोड़ने के लिए New पर क्लिक करें। Name, Asset Tag, Type, Status, Location, Manufacturer, Model और Serial Number भरकर Save दबाएँ।",
+        speechEn:"Naya Asset jodne ke liye New par click karein. Name, Asset Tag, Type, Status, Location, Manufacturer, Model aur Serial Number bhar kar Save dabayein." },
+
+      { img:"shots/09_assets_detail.png", badge:"मॉड्यूल 04 (Assign)", title:"Asset Save करना व User को Assign करना", dur:14, box:[235,178,765,55],
+        steps:["1. LT-007 (AST-0007) सफलतापूर्वक सेव हुआ","2. यूज़र (Frank Roberts) को Assign किया गया","3. Print label से QR कोड व Custody रसीद निकालें"],
+        text:"Save करते ही Asset जुड़ जाता है। अब आप इसे किसी कर्मचारी जैसे Frank Roberts को Assign कर सकते हैं और Print label से QR कोड व Custody रसीद निकाल सकते हैं।",
+        speechEn:"Save karte hi Asset jud jata hai. Ab aap ise kisi employee jaise Frank Roberts ko Assign kar sakte hain aur Print label se QR code aur Custody raseed nikal sakte hain." },
+
+      { img:"shots/09b_assets_settings.png", badge:"मॉड्यूल 04 (Settings)", title:"Type, Status और Location कहाँ से जोड़ें?", dur:14, box:[14,70,505,38],
+        steps:["1. Assets → ऊपर Settings टैब खोलें","2. Type जोड़ने के लिए 'Asset types → Add' दबाएँ","3. Status के लिए 'Asset statuses' टैब चुनें","4. Location के लिए 'Locations' (या System → Locations) में जोड़ें"],
+        text:"Asset फ़ॉर्म के Type, Status और Location विकल्प जोड़ने के लिए Assets के Settings टैब में जाएँ। यहाँ Asset types, Asset statuses और Locations टैब से नए विकल्प जोड़े जाते हैं।",
+        speechEn:"Asset form ke Type, Status aur Location options jodne ke liye Assets ke Settings tab mein jayein. Yahan Asset types, Asset statuses aur Locations tab se naye options jode jate hain." },
+
+      { img:"shots/10_knowledge.png", badge:"मॉड्यूल 05", title:"Knowledge — ज्ञान आधार व गाइड्स", dur:12, box:[215,130,520,48],
+        steps:["1. बाएँ फ़ोल्डर व Tags से गाइड खोजें","2. दाएँ लेख, वर्शन इतिहास व डॉक्यूमेंट पढ़ें","3. 'New' से नया लेख या AI ड्राफ्ट बनाएँ"],
+        text:"Knowledge Base में फ़ोल्डर और टैग के अनुसार सभी गाइड्स व्यवस्थित रहती हैं। आप यहाँ नए लेख बना सकते हैं, अनुमतियाँ सेट कर सकते हैं और फ़ाइलें जोड़ सकते हैं।",
+        speechEn:"Knowledge Base mein folder aur tag ke anusar sabhi guides vyavasthit rehti hain. Aap yahan naye articles bana sakte hain, permissions set kar sakte hain aur files jod sakte hain." },
+
+      { img:"shots/11_checklists.png", badge:"मॉड्यूल 06", title:"Checklists — SOP और अनिवार्य स्टेप्स", dur:12, box:[284,152,344,240],
+        steps:["1. Firewall, VPN, Onboarding टेम्पलेट चुनें","2. '+ New' से नया SOP टेम्पलेट बनाएँ","3. अनिवार्य स्टेप बिना टिकट बंद नहीं होगा"],
+        text:"Checklists में आप बार-बार दोहराए जाने वाले SOP टेम्पलेट बना सकते हैं। अनिवार्य स्टेप पूरे हुए बिना टिकट या कार्य बंद नहीं होने देने की सेटिंग भी मिलती है।",
+        speechEn:"Checklists mein aap baar-baar use hone wale SOP templates bana sakte hain. Mandatory step poore hue bina ticket ya task band nahi hone dene ki setting bhi milti hai." },
+
+      { img:"shots/12_tasks.png", badge:"मॉड्यूल 07", title:"Tasks — Kanban बोर्ड और टाइमलाइन", dur:12, box:[192,90,198,250],
+        steps:["1. To Do, In Progress, Blocked, Done कॉलम","2. My Tasks या All Tasks फ़िल्टर चुनें","3. 'New' से नया आंतरिक कार्य जोड़ें"],
+        text:"Tasks मॉड्यूल आंतरिक टीम के काम के लिए Kanban बोर्ड, कैलेंडर और टाइमलाइन देता है। आप प्रोजेक्ट या विश्लेषक के अनुसार सभी कार्य फ़िल्टर कर सकते हैं।",
+        speechEn:"Tasks module internal team ke kaam ke liye Kanban board, calendar aur timeline deta hai. Aap project ya analyst ke anusar sabhi tasks filter kar sakte hain." },
+
+      { img:"shots/13_projects.png", badge:"मॉड्यूल 08", title:"Projects — IT प्रोजेक्ट पोर्टफ़ोलियो", dur:12, box:[158,102,854,72],
+        steps:["1. Live Projects, At Risk व Off Track KPI देखें","2. हर प्रोजेक्ट का प्रतिशत व माइलस्टोन ट्रैक करें","3. Cards, Roadmap व Charts दृश्य बदलें"],
+        text:"Projects में हर बड़े IT प्रोजेक्ट की प्रगति, टास्क, डेडलाइन और स्वास्थ्य को Roadmap और चार्ट के साथ एक ही जगह ट्रैक किया जाता है।",
+        speechEn:"Projects mein har bade IT project ki progress, tasks, deadline aur health ko Roadmap aur charts ke saath ek hi jagah track kiya jata hai." },
+
+      { img:"shots/14_changes.png", badge:"मॉड्यूल 09", title:"Changes — बदलाव प्रबंधन और CAB", dur:12, box:[162,165,845,220],
+        steps:["1. Risk, Priority, Type व Status कॉलम देखें","2. 'New' से नया Change Request बनाएँ","3. Approvals टैब से CAB वोटिंग स्वीकृत करें"],
+        text:"Change Management में सर्वर या नेटवर्क बदलावों को Risk मैट्रिक्स, शेड्यूल और CAB Approval के साथ सुरक्षित रूप से प्रबंधित किया जाता है।",
+        speechEn:"Change Management mein server ya network badlavon ko Risk matrix, schedule aur CAB Approval ke saath surakshit roop se manage kiya jata hai." },
+
+      { img:"shots/15_problems.png", badge:"मॉड्यूल 10", title:"Problems — मूल कारण जाँच (RCA)", dur:12, box:[814,92,130,32],
+        steps:["1. बार-बार होने वाली घटनाओं को ट्रैक करें","2. 'Detect problems' से पैटर्न खोजें","3. 'New' से Known Error व RCA रिकॉर्ड करें"],
+        text:"Problem Management में बार-बार आने वाले टिकटों के मूल कारण की जाँच होती है। Detect problems बटन से आप पैटर्न भी खोज सकते हैं।",
+        speechEn:"Problem Management mein baar-baar aane wale tickets ke root cause ki jaanch hoti hai. Detect problems button se aap patterns bhi khoj sakte hain." },
+
+      { img:"shots/16_cmdb.png", badge:"मॉड्यूल 11", title:"CMDB — कॉन्फ़िगरेशन डेटाबेस", dur:12, box:[6,132,198,490],
+        steps:["1. बाएँ 13 CMDB क्लासेस चुनें (Server, DB, App)","2. किसी ऑब्जेक्ट का Impact Analysis देखें","3. Data quality से रिकॉर्ड की शुद्धता जाँचें"],
+        text:"CMDB में सर्वर, डेटाबेस, एप्लिकेशन और नेटवर्क डिवाइस के आपसी संबंध दर्ज रहते हैं, ताकि किसी खराबी या बदलाव का असर पहले से पता चल सके।",
+        speechEn:"CMDB mein server, database, application aur network device ke aapsi sambandh darj rehte hain, taaki kisi kharabi ya change ka impact pehle se pata chal sake." },
+
+      { img:"shots/17_network_mapper.png", badge:"मॉड्यूल 12", title:"Network Mapper — लाइव आर्किटेक्चर", dur:12, box:[368,142,420,420],
+        steps:["1. बाएँ से CMDB ऑब्जेक्ट कैनवास पर खींचें","2. WAN, Core व Replica कनेक्शन जोड़ें","3. डायग्राम को PNG या PDF में एक्सपोर्ट करें"],
+        text:"Network Mapper में आप अपने CMDB ऑब्जेक्ट्स को ड्रैग करके वास्तविक नेटवर्क डायग्राम बना सकते हैं और PNG या PDF में एक्सपोर्ट कर सकते हैं।",
+        speechEn:"Network Mapper mein aap apne CMDB objects ko drag karke real network diagram bana sakte hain aur PNG ya PDF mein export kar sakte hain." },
+
+      { img:"shots/18_forms.png", badge:"मॉड्यूल 13", title:"Forms — कस्टम फ़ॉर्म व अप्रूवल", dur:12, box:[10,232,996,86],
+        steps:["1. 'New' से नया कस्टम फ़ॉर्म डिज़ाइन करें","2. Self-Service पोर्टल कैटलॉग में जोड़ें","3. बहु-स्तरीय Approval व सबमिशन देखें"],
+        text:"Forms मॉड्यूल से आप कस्टम अनुरोध फ़ॉर्म बना सकते हैं, उन्हें पोर्टल के कैटलॉग में जोड़ सकते हैं और सबमिशन पर ऑटोमेटिक टिकट या केस खोल सकते हैं।",
+        speechEn:"Forms module se aap custom request forms bana sakte hain, unhe portal catalogue mein jod sakte hain aur submission par automatic ticket ya case khol sakte hain." },
+
+      { img:"shots/19_starters.png", badge:"मॉड्यूल 14", title:"Starters & Leavers — जॉइनिंग व एग्जिट", dur:12, box:[200,128,810,285],
+        steps:["1. Starter, Mover व Leaver केस सूची देखें","2. हर केस की प्रोग्रेस (जैसे 6 of 7) ट्रैक करें","3. 'New' से नया ऑनबोर्डिंग केस खोलें"],
+        text:"Starters and leavers से नए कर्मचारी के जुड़ने, विभाग बदलने या नौकरी छोड़ने पर IT अकाउंट, लैपटॉप और एक्सेस से जुड़े सभी कार्य एक ही केस में ट्रैक होते हैं।",
+        speechEn:"Starters and leavers se naye employee ke join karne, department badalne ya job chhodne par IT account, laptop aur access ke sabhi kaam ek hi case mein track hote hain." },
+
+      { img:"shots/20_calendar.png", badge:"मॉड्यूल 15", title:"Calendar — टीम शेड्यूल व iCal", dur:11, box:[185,106,826,490],
+        steps:["1. Maintenance, Meeting, Release श्रेणियाँ","2. Month, Week और Day व्यू बदलें","3. Subscribe से अपने फ़ोन कैलेंडर में जोड़ें"],
+        text:"Calendar में टीम की मीटिंग, मेंटेनेंस विंडो और रिलीज़ दिखते हैं। Subscribe बटन से आप इसे अपने मोबाइल कैलेंडर से भी सिंक कर सकते हैं।",
+        speechEn:"Calendar mein team ki meetings, maintenance window aur releases dikhte hain. Subscribe button se aap ise apne mobile calendar se bhi sync kar sakte hain." },
+
+      { img:"shots/21_morning_checks.png", badge:"मॉड्यूल 16", title:"Morning Checks — दैनिक हेल्थ जाँच", dur:12, box:[512,165,198,225],
+        steps:["1. Email, VPN, Backup, AD व AV जाँचें","2. Green, Amber या Red स्टेटस मार्क करें","3. खराबी होने पर '+' से तुरंत टिकट बनाएँ"],
+        text:"Morning Checks से IT टीम रोज़ सुबह Email, VPN, Backup और सर्वर की जांच कर सकती है। किसी समस्या पर प्लस दबाकर तुरंत टिकट या कार्य बन जाता है।",
+        speechEn:"Morning Checks se IT team roz subah Email, VPN, Backup aur server ki jaanch kar sakti hai. Kisi samasya par plus dabakar turant ticket ya task ban jata hai." },
+
+      { img:"shots/22_software.png", badge:"मॉड्यूल 17", title:"Software — लाइसेंस व इंस्टॉलेशन", dur:11, box:[6,175,998,280],
+        steps:["1. सभी इंस्टॉल सॉफ़्टवेयर की सूची देखें","2. Installations बनाम Licence Seats जांचें","3. Licences टैब से रिन्यूअल तारीख ट्रैक करें"],
+        text:"Software मॉड्यूल बताता है कि कंपनी के कंप्यूटरों पर कौन-से प्रोग्राम इंस्टॉल हैं और कुल लाइसेंस सीटों की तुलना में कितने उपयोग हो रहे हैं।",
+        speechEn:"Software module batata hai ki company ke computers par kaun se programs install hain aur total licence seats ke mukable kitne use ho rahe hain." },
+
+      { img:"shots/23_contracts.png", badge:"मॉड्यूल 18", title:"Contracts — अनुबंध व सप्लायर", dur:11, box:[230,165,778,225],
+        steps:["1. Active व Expiring Soon अनुबंध देखें","2. Suppliers, Contacts व RFP Builder टैब","3. 'New' से नया सप्लायर/ग्राहक अनुबंध जोड़ें"],
+        text:"Contracts में आप सप्लायर और ग्राहक अनुबंध, संपर्क व्यक्ति, समाप्ति तारीख और RFP Builder को एक ही जगह संभाल सकते हैं।",
+        speechEn:"Contracts mein aap supplier aur customer contracts, contacts, expiry date aur RFP Builder ko ek hi jagah manage kar sakte hain." },
+
+      { img:"shots/24_domains.png", badge:"मॉड्यूल 19", title:"Domains — DNS, SSL व सुरक्षा ग्रेड", dur:12, box:[192,92,820,74],
+        steps:["1. डोमेन एक्सपायरी व ट्रांसफ़र लॉक देखें","2. A+ से F तक सुरक्षा ग्रेड (DNS/SPF/DMARC)","3. SSL प्रमाणपत्र समाप्ति से पहले अलर्ट"],
+        text:"Domains मॉड्यूल आपके सभी डोमेन नामों की एक्सपायरी, SSL प्रमाणपत्र, ट्रांसफ़र लॉक और A+ से F तक सुरक्षा ग्रेड पर लगातार नज़र रखता है।",
+        speechEn:"Domains module aapke sabhi domain names ki expiry, SSL certificates, transfer lock aur A plus se F tak security grade par lagatar nazar rakhta hai." },
+
+      { img:"shots/25_people.png", badge:"मॉड्यूल 20", title:"People — कर्मचारी व संगठन चार्ट", dur:12, box:[196,108,814,345],
+        steps:["1. किसी भी व्यक्ति पर क्लिक कर प्रोफ़ाइल खोलें","2. टिकट, उपकरण, कोर्स व फ़ॉर्म एक साथ देखें","3. Organisation टैब से रिपोर्टिंग चार्ट देखें"],
+        text:"People मॉड्यूल में किसी भी कर्मचारी या सप्लायर को खोलने पर उनके सभी टिकट, आवंटित उपकरण, कोर्स और संगठन चार्ट एक ही पेज पर दिखते हैं।",
+        speechEn:"People module mein kisi bhi employee ya supplier ko kholne par unke sabhi tickets, assigned assets, courses aur organisation chart ek hi page par dikhte hain." },
+
+      { img:"shots/26_files.png", badge:"मॉड्यूल 21", title:"Files — सुरक्षित डेस्कटॉप फ़ाइल शेयरिंग", dur:12, box:[112,66,686,468],
+        steps:["1. Windows डेस्कटॉप जैसा फ़ाइल एक्सप्लोरर","2. Upload, New folder व Permissions सेट करें","3. ब्राउज़र में ही PDF, इमेज व वीडियो देखें"],
+        text:"Files मॉड्यूल एक सुरक्षित डेस्कटॉप जैसा फ़ाइल मैनेजर देता है, जहाँ आप अनुमतियाँ तय करके फ़ाइलें साझा कर सकते हैं और हर डाउनलोड का ऑडिट रख सकते हैं।",
+        speechEn:"Files module ek surakshit desktop jaisa file manager deta hai, jahan aap permissions set karke files share kar sakte hain aur har download ka audit rakh sakte hain." },
+
+      { img:"shots/27_service_status.png", badge:"मॉड्यूल 22", title:"Service Status — सेवा स्वास्थ्य व घटनाएँ", dur:12, box:[12,132,998,135],
+        steps:["1. Email, VPN, Internet की लाइव स्थिति देखें","2. 'New' से incident या 'Plan' से maintenance बनाएँ","3. पोर्टल पर उपयोगकर्ताओं को लाइव अपडेट दें"],
+        text:"Service Status पेज दिखाता है कि आपकी कौन-सी IT सेवाएँ सामान्य हैं और किसमें समस्या है। यहाँ से आप मेंटेनेंस और घटना अपडेट प्रकाशित कर सकते हैं।",
+        speechEn:"Service Status page dikhata hai ki aapki kaun si IT services normal hain aur kisme issue hai. Yahan se aap maintenance aur incident updates publish kar sakte hain." },
+
+      { img:"shots/28_war_room.png", badge:"मॉड्यूल 23", title:"War Room — आंतरिक आपातकालीन चैट", dur:12, box:[150,92,864,540],
+        steps:["1. Teams या Slack बंद होने पर बैकअप चैट","2. चैनल बनाएँ, फ़ाइल भेजें व डायरेक्ट चैट करें","3. 'Situation report' से बिज़नेस अपडेट बनाएँ"],
+        text:"War Room आपके अपने सर्वर पर चलने वाला चैट सिस्टम है। जब बाहरी चैट ऐप्स बंद हों या बड़ी घटना हो, तब IT टीम यहाँ सुरक्षित बात कर सकती है।",
+        speechEn:"War Room aapke apne server par chalne wala chat system hai. Jab bahari chat apps band hon ya koi badi ghatna ho, tab IT team yahan surakshit baat kar sakti hai." },
+
+      { img:"shots/29_lms.png", badge:"मॉड्यूल 24", title:"LMS — प्रशिक्षण व SCORM कोर्स", dur:12, box:[10,185,996,148],
+        steps:["1. 'New' से कोर्स बनाएँ या 'Upload' से SCORM डालें","2. Groups व Assignments से प्रगति ट्रैक करें","3. Tests टैब से उम्मीदवारों की परीक्षा लें"],
+        text:"LMS मॉड्यूल से आप स्टाफ के लिए सुरक्षा या सिस्टम प्रशिक्षण कोर्स बना सकते हैं, समूहों को असाइन कर सकते हैं और उनकी प्रगति देख सकते हैं।",
+        speechEn:"LMS module se aap staff ke liye security ya system training courses bana sakte hain, groups ko assign kar sakte hain aur unki progress dekh sakte hain." },
+
+      { img:"shots/30_process_mapper.png", badge:"मॉड्यूल 25", title:"Process Mapper — प्रक्रिया फ़्लोचार्ट", dur:11, box:[222,185,780,310],
+        steps:["1. Incident, Onboarding व Reset फ़्लोचार्ट खोलें","2. Process, Decision व Lane जोड़ें","3. डायग्राम को Export व Save करें"],
+        text:"Process Mapper में आप कंपनी की कार्यप्रणाली के विज़ुअल फ़्लोचार्ट और स्विमलेन डायग्राम आसानी से बना और साझा कर सकते हैं।",
+        speechEn:"Process Mapper mein aap company ki prakriyaon ke visual flowcharts aur swimlane diagrams aasani se bana aur share kar sakte hain." },
+
+      { img:"shots/31_reporting.png", badge:"मॉड्यूल 26", title:"Reporting — रिपोर्ट पैक व डैशबोर्ड", dur:12, box:[16,265,992,165],
+        steps:["1. Report Packs से PDF बोर्ड रिपोर्ट बनाएँ","2. System Logs से ईमेल व बैकग्राउंड जॉब देखें","3. Ticket व Intune KPI डैशबोर्ड खोलें"],
+        text:"Reporting मॉड्यूल में आप सुंदर PDF Report Packs डिज़ाइन कर सकते हैं, सिस्टम लॉग जाँच सकते हैं और टिकट व Intune डिवाइस डैशबोर्ड देख सकते हैं।",
+        speechEn:"Reporting module mein aap PDF Report Packs design kar sakte hain, system logs check kar sakte hain aur Ticket ya Intune dashboard dekh sakte hain." },
+
+      { img:"shots/32_workflows.png", badge:"मॉड्यूल 27", title:"Workflows — विज़ुअल ऑटोमेशन बिल्डर", dur:13, box:[165,130,175,360],
+        steps:["1. Trigger → Condition → Action ब्लॉक जोड़ें","2. 'AI co-author' से ऑटोमेशन बनवाएँ","3. 'Dry run' या 'Test fire' से तुरंत टेस्ट करें"],
+        text:"Workflows में बिना कोडिंग के विज़ुअल ऑटोमेशन बनता है। जैसे किसी टिकट के विषय में urgent होने पर अपने आप नोट जोड़ना या टीम को अलर्ट भेजना।",
+        speechEn:"Workflows mein bina coding ke visual automation banta hai. Jaise kisi ticket ke subject mein urgent hone par apne aap note jodna ya team ko alert bhejna." },
+
+      { img:"shots/33_system.png", badge:"मॉड्यूल 28", title:"System — मुख्य एडमिन सेटिंग्स", dur:13, box:[16,385,385,175],
+        steps:["1. Analysts, Teams, Roles व Module Access","2. Branding से अपना Logo व System Name लगाएँ","3. API, AI thinking, Verify DB व Demo Data"],
+        text:"System स्क्रीन से एडमिन उपयोगकर्ता, टीमें, सुरक्षा, Branding लोगो, API कुंजी, AI प्रदाता और Demo Data जैसी सभी सेटिंग्स नियंत्रित कर सकते हैं।",
+        speechEn:"System screen se admin users, teams, security, Branding logo, API keys, AI provider aur Demo Data jaisi sabhi settings control kar sakte hain." },
+
+      { img:"shots/34_wiki.png", badge:"मॉड्यूल 28B", title:"Wiki — ऑटो कोड डॉक्यूमेंटेशन", dur:11, box:[638,10,62,34],
+        steps:["1. Scan टैब से पूरे प्रोजेक्ट को इंडेक्स करें","2. हर फ़ाइल, फ़ंक्शन व डेटाबेस टेबल देखें","3. Search से तकनीकी कोड तुरंत खोजें"],
+        text:"Wiki मॉड्यूल आपके प्रोजेक्ट की सभी फ़ाइलों, फ़ंक्शनों और डेटाबेस तालिकाओं का स्वतः डॉक्यूमेंटेशन तैयार करता है ताकि रखरखाव आसान हो।",
+        speechEn:"Wiki module aapke project ki sabhi files, functions aur database tables ka automatic documentation taiyar karta hai taaki maintenance aasan ho." },
+
+      { type:"outro", badge:"समाप्त", title:"धन्यवाद! सभी 28 मॉड्यूल्स का प्रशिक्षण पूर्ण हुआ", dur:10,
+        steps:["1. Ticket व Asset बनाना सीखा","2. सभी 28 मॉड्यूल लाइन-बाय-लाइन देखे","3. System → Branding से कस्टमाइज़ करें"],
+        text:"Clever Minds IT Service Desk का उपयोग करने के लिए धन्यवाद! अब आप आसानी से टिकट बना सकते हैं, एसेट असाइन कर सकते हैं और सभी मॉड्यूल्स का उपयोग कर सकते हैं।",
+        speechEn:"Clever Minds IT Service Desk ka upyog karne ke liye dhanyavaad! Ab aap aasani se ticket bana sakte hain, asset assign kar sakte hain aur sabhi modules ka upyog kar sakte hain." }
+    ];
+
+    // Preload all screenshots immediately so scene transitions NEVER flicker or stall
+    SCENES.forEach(s => { if (s.img) { const im = new Image(); im.src = s.img; } });
+
+    const totalDur = SCENES.reduce((a, s) => a + s.dur, 0);
+    let idx = 0, elapsed = 0, playing = false, voiceOn = true, ccOn = true, raf = null, lastTs = null;
+    let speechDone = false;
+    window._activeUtterances = [];
+
+    const $ = id => document.getElementById(id);
+    const shotImg = $("shotImg"), introCard = $("introCard"), highlightBox = $("highlightBox"), simCursor = $("simCursor");
+    const guideSteps = $("guideSteps"), subtitleBox = $("subtitleBox"), startOverlay = $("startOverlay");
+    const btnPlay = $("btnPlay"), btnVoice = $("btnVoice"), btnCC = $("btnCC");
+    const voiceSelect = $("voiceSelect"), speedSelect = $("speedSelect");
+    const scrubber = $("scrubber"), scrubberFill = $("scrubberFill"), timeTxt = $("timeTxt");
+
+    function fmt(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+    }
+
+    function buildPlaylist() {
+      const box = $("playlistItems");
+      box.innerHTML = "";
+      let acc = 0;
+      SCENES.forEach((sc, i) => {
+        const d = document.createElement("div");
+        d.className = "chap-item" + (i === 0 ? " active" : "");
+        d.dataset.i = i;
+        d.innerHTML = `<div class="chap-top"><span>${sc.badge}</span><span>${fmt(acc)} • ${sc.dur}s</span></div><div class="chap-title">${sc.title}</div>`;
+        d.onclick = () => jump(i, true);
+        box.appendChild(d);
+        acc += sc.dur;
+      });
+    }
+
+    let voices = [];
+    function isHindiVoice(v) {
+      return v && (/^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+    }
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) {
+        $("voiceStatus").textContent = "Voiceover अनुपलब्ध (सबटायटल चालू)";
+        return;
+      }
+      voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+      // Sort: hi-IN first, then en-IN (Heera/Ravi), then others
+      const sorted = [...voices].sort((a, b) => {
+        const score = v => isHindiVoice(v) ? 0 : (/^en-IN/i.test(v.lang) ? 1 : 2);
+        return score(a) - score(b);
+      });
+      voiceSelect.innerHTML = "";
+      sorted.forEach((v, k) => {
+        const o = document.createElement("option");
+        o.value = v.name;
+        o.textContent = `${v.name} (${v.lang})`;
+        if (k === 0) o.selected = true;
+        voiceSelect.appendChild(o);
+      });
+      const sel = sorted[0];
+      if (isHindiVoice(sel)) {
+        $("voiceStatus").textContent = `हिन्दी आवाज़: ${sel.name}`;
+      } else {
+        $("voiceStatus").textContent = `भारतीय आवाज़ (Hinglish): ${sel.name.replace('Microsoft ', '')}`;
+      }
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      // Chrome SpeechSynthesis 15s keep-alive so long narration never stalls mid-sentence
+      setInterval(() => {
+        if (playing && voiceOn && window.speechSynthesis.speaking) {
+          window.speechSynthesis.pause();
+          window.speechSynthesis.resume();
+        }
+      }, 9000);
+    }
+
+    let speakToken = 0;
+    function cancelSpeech() {
+      speakToken++;
+      window._activeUtterances = [];
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function speak(i) {
+      cancelSpeech();
+      speechDone = false;
+      if (!("speechSynthesis" in window) || !voiceOn || !playing) {
+        speechDone = true;
+        return;
+      }
+      const chosen = voices.find(x => x.name === voiceSelect.value) || voices[0];
+      const useDevanagari = isHindiVoice(chosen);
+      const script = useDevanagari ? SCENES[i].text : (SCENES[i].speechEn || SCENES[i].text);
+      // Split into short sentences so Chrome/Edge NEVER truncates or cuts mid-way
+      const parts = script.split(/(?<=[।.!?])\s+/).filter(Boolean);
+      const token = speakToken;
+      let pIdx = 0;
+
+      function nextPart() {
+        if (token !== speakToken || !playing || !voiceOn) return;
+        if (pIdx >= parts.length) {
+          speechDone = true;
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(parts[pIdx++]);
+        u.lang = useDevanagari ? "hi-IN" : (chosen ? chosen.lang : "en-IN");
+        u.rate = parseFloat(speedSelect.value || "1");
+        if (chosen) u.voice = chosen;
+        u.onend = () => nextPart();
+        u.onerror = () => nextPart();
+        window._activeUtterances.push(u);
+        window.speechSynthesis.speak(u);
+      }
+      nextPart();
+    }
+
+    function positionHighlight(sc) {
+      if (!sc.box) {
+        highlightBox.classList.add("hidden");
+        simCursor.classList.add("hidden");
+        return;
+      }
+      const frame = $("shotFrame").getBoundingClientRect();
+      const natW = shotImg.naturalWidth || 1024;
+      const natH = shotImg.naturalHeight || 640;
+      if (!frame.width || !frame.height) return;
+      const scale = Math.min(frame.width / natW, frame.height / natH);
+      const dispW = natW * scale;
+      const dispH = natH * scale;
+      const offX = (frame.width - dispW) / 2;
+      const offY = (frame.height - dispH) / 2;
+      // Scale coordinates if screenshot is 1024x760 (01_home) vs 1024x640
+      const [bx, by, bw, bh] = sc.box;
+      const left = offX + bx * scale;
+      const top = offY + by * scale;
+      const w = bw * scale;
+      const h = bh * scale;
+      highlightBox.style.left = left + "px";
+      highlightBox.style.top = top + "px";
+      highlightBox.style.width = w + "px";
+      highlightBox.style.height = h + "px";
+      highlightBox.classList.remove("hidden");
+      simCursor.style.left = (left + w - 10) + "px";
+      simCursor.style.top = (top + h - 8) + "px";
+      simCursor.classList.remove("hidden");
+    }
+
+    shotImg.onload = () => positionHighlight(SCENES[idx]);
+
+    function render() {
+      const sc = SCENES[idx];
+      $("stageBadge").textContent = sc.badge;
+      $("stageTitle").textContent = sc.title;
+      $("stepProg").textContent = `स्टेप ${idx + 1} / ${SCENES.length}`;
+      subtitleBox.textContent = sc.text;
+      $("chapCounter").textContent = `${idx + 1} / ${SCENES.length}`;
+      guideSteps.innerHTML = sc.steps.map(s => `<div class="guide-step">${s}</div>`).join("");
+
+      if (sc.type === "intro" || sc.type === "outro") {
+        introCard.classList.remove("hidden");
+        $("introHeading").textContent = sc.type === "intro"
+          ? "Clever Minds IT Service Desk — संपूर्ण हिंदी प्रशिक्षण"
+          : "धन्यवाद! सभी 28 मॉड्यूल का प्रशिक्षण पूर्ण हुआ";
+        $("introSub").textContent = sc.type === "intro"
+          ? "टिकट कैसे बनाएँ, Asset कैसे जोड़ें व असाइन करें, और सभी 28 मॉड्यूल की असली लाइव वेबसाइट स्क्रीन के साथ स्टेप-बाय-स्टेप ट्रेनिंग।"
+          : "अब आप आसानी से टिकट बना सकते हैं, एसेट जोड़कर असाइन कर सकते हैं और सभी मॉड्यूल उपयोग कर सकते हैं।";
+        highlightBox.classList.add("hidden");
+        simCursor.classList.add("hidden");
+      } else {
+        introCard.classList.add("hidden");
+        if (shotImg.getAttribute("src") !== sc.img) {
+          shotImg.src = sc.img;
+        } else {
+          positionHighlight(sc);
+        }
+      }
+
+      document.querySelectorAll(".chap-item").forEach(el => {
+        const active = Number(el.dataset.i) === idx;
+        el.classList.toggle("active", active);
+        if (active) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      let before = 0;
+      for (let k = 0; k < idx; k++) before += SCENES[k].dur;
+      const cur = before + Math.min(elapsed, SCENES[idx].dur);
+      scrubberFill.style.width = Math.min(100, (cur / totalDur) * 100) + "%";
+      timeTxt.textContent = `${fmt(cur)} / ${fmt(totalDur)}`;
+    }
+
+    function jump(nextIdx, keepPlaying = playing) {
+      idx = Math.max(0, Math.min(SCENES.length - 1, nextIdx));
+      elapsed = 0;
+      render();
+      if (keepPlaying) {
+        if (!playing) togglePlay(true);
+        else speak(idx);
+      } else {
+        cancelSpeech();
+      }
+    }
+
+    function tick(now) {
+      if (!playing) return;
+      if (lastTs === null) lastTs = now;
+      const dt = ((now - lastTs) / 1000) * parseFloat(speedSelect.value || "1");
+      lastTs = now;
+      elapsed += dt;
+      const dur = SCENES[idx].dur;
+      const waitingVoice = voiceOn && ("speechSynthesis" in window) && !speechDone && elapsed < (dur + 20);
+      if (elapsed >= dur && !waitingVoice) {
+        if (idx < SCENES.length - 1) {
+          idx++; elapsed = 0; render(); speak(idx);
+        } else {
+          togglePlay(false); elapsed = dur;
+        }
+      }
+      updateProgress();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function togglePlay(force) {
+      playing = typeof force === "boolean" ? force : !playing;
+      startOverlay.classList.add("hidden");
+      btnPlay.textContent = playing ? "⏸ रोकें" : "▶ चलाएँ";
+      if (playing) {
+        if (idx === SCENES.length - 1 && elapsed >= SCENES[idx].dur) { idx = 0; elapsed = 0; render(); }
+        lastTs = null; speak(idx); raf = requestAnimationFrame(tick);
+      } else {
+        if (raf) cancelAnimationFrame(raf);
+        cancelSpeech();
+      }
+    }
+
+    startOverlay.onclick = () => togglePlay(true);
+    btnPlay.onclick = () => togglePlay();
+    $("btnPrev").onclick = () => jump(idx - 1, playing);
+    $("btnNext").onclick = () => jump(idx + 1, playing);
+    btnVoice.onclick = () => {
+      voiceOn = !voiceOn;
+      btnVoice.classList.toggle("active", voiceOn);
+      btnVoice.textContent = voiceOn ? "🔊 आवाज़ चालू" : "🔇 आवाज़ बंद";
+      if (!voiceOn) { cancelSpeech(); speechDone = true; }
+      else if (playing) speak(idx);
+    };
+    btnCC.onclick = () => {
+      ccOn = !ccOn;
+      btnCC.classList.toggle("active", ccOn);
+      subtitleBox.classList.toggle("hidden", !ccOn);
+    };
+    speedSelect.onchange = () => { if (playing && voiceOn) speak(idx); };
+    voiceSelect.onchange = () => {
+      const chosen = voices.find(x => x.name === voiceSelect.value);
+      if (chosen) {
+        $("voiceStatus").textContent = isHindiVoice(chosen)
+          ? `हिन्दी आवाज़: ${chosen.name}`
+          : `भारतीय आवाज़ (Hinglish): ${chosen.name.replace('Microsoft ', '')}`;
+      }
+      if (playing && voiceOn) speak(idx);
+    };
+    scrubber.onclick = (e) => {
+      const r = scrubber.getBoundingClientRect();
+      let t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * totalDur;
+      for (let i = 0; i < SCENES.length; i++) {
+        if (t <= SCENES[i].dur || i === SCENES.length - 1) { idx = i; elapsed = Math.min(SCENES[i].dur, t); break; }
+        t -= SCENES[i].dur;
+      }
+      render();
+      if (playing) speak(idx);
+    };
+    $("btnFs").onclick = () => {
+      const w = document.querySelector(".player-wrap");
+      if (!document.fullscreenElement) w.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+    window.addEventListener("resize", () => positionHighlight(SCENES[idx]));
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+      if (e.code === "ArrowRight") jump(idx + 1, playing);
+      if (e.code === "ArrowLeft") jump(idx - 1, playing);
+    });
+
+    buildPlaylist();
+    render();
+  </script>
+</body>
+</html>
